@@ -1,0 +1,26 @@
+# Adapted from the links below
+# https://containerlab.dev/quickstart/
+name: simulated-network-switches
+
+# Leaving out the prefix makes it so each container is just the name of the node
+# https://containerlab.dev/manual/topo-def-file/#prefix
+prefix: ""
+
+# https://containerlab.dev/manual/topo-def-file/#kinds
+topology:
+  kinds:
+    # https://containerlab.dev/manual/kinds/srl/
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:24.10.7
+      # https://containerlab.dev/manual/nodes/#startup-config
+      startup-config: network-switch-starting-configuration.cfg
+
+  nodes:
+    switch-1:
+      kind: nokia_srlinux
+    switch-2:
+      kind: nokia_srlinux
+    switch-3:
+      kind: nokia_srlinux
+    switch-4:
+      kind: nokia_srlinux
