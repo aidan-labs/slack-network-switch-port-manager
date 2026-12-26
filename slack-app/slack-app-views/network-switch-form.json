@@ -1,0 +1,168 @@
+{
+  "type": "modal",
+  "callback_id": "network-switch-form",
+  "title": {
+    "type": "plain_text",
+    "text": "Network Switches"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Next"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "closet",
+      "label": {
+        "type": "plain_text",
+        "text": "Closet"
+      },
+      "dispatch_action": true,
+      "element": {
+        "type": "static_select",
+        "action_id": "closet",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "CLOSET_NAME"
+            },
+            "value": "CLOSET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "network-switch",
+      "label": {
+        "type": "plain_text",
+        "text": "Switch"
+      },
+      "dispatch_action": true,
+      "element": {
+        "type": "static_select",
+        "action_id": "network-switch",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "NETWORK_SWITCH_NAME"
+            },
+            "value": "NETWORK_SWITCH_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "action",
+      "label": {
+        "type": "plain_text",
+        "text": "Action"
+      },
+      "dispatch_action": true,
+      "element": {
+        "type": "static_select",
+        "action_id": "action",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Paint"
+            },
+            "value": "paint"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Enable"
+            },
+            "value": "enable"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Disable"
+            },
+            "value": "disable"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Label"
+            },
+            "value": "label"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Bounce"
+            },
+            "value": "bounce"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "port",
+      "label": {
+        "type": "plain_text",
+        "text": "Port"
+      },
+      "element": {
+        "type": "static_select",
+        "action_id": "port",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "PORT_NAME"
+            },
+            "value": "PORT_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "vlan",
+      "label": {
+        "type": "plain_text",
+        "text": "New VLAN"
+      },
+      "element": {
+        "type": "static_select",
+        "action_id": "vlan",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "VLAN_ID"
+            },
+            "value": "VLAN_ID"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "label",
+      "label": {
+        "type": "plain_text",
+        "text": "New label"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Leave empty to remove the label."
+      },
+      "optional": true,
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "label",
+        "max_length": 80
+      }
+    }
+  ]
+}

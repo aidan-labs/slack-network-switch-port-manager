@@ -1,0 +1,25 @@
+{
+  "type": "modal",
+  "callback_id": "network-switch-change-confirmation",
+  "title": {
+    "type": "plain_text",
+    "text": "Confirm Change"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Confirm"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Back"
+  },
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "plain_text",
+        "text": "CHANGE_DESCRIPTION"
+      }
+    }
+  ]
+}
