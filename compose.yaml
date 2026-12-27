@@ -1,0 +1,21 @@
+# https://docs.docker.com/reference/compose-file/services/
+services:
+  # The web interface built into Mercurial
+  # https://www.mercurial-scm.org/help/commands/serve
+  # https://www.mercurial-scm.org/help/topics/hgweb
+  hgweb:
+    build: .
+    command: hg serve
+    # https://docs.docker.com/reference/compose-file/services/#working_dir
+    working_dir: /mercurial-repository
+    # https://docs.docker.com/reference/compose-file/services/#restart
+    restart: unless-stopped
+    # https://docs.docker.com/engine/network/port-publishing/
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - mercurial-repository:/mercurial-repository
+
+# https://docs.docker.com/reference/compose-file/volumes/
+volumes:
+  mercurial-repository:

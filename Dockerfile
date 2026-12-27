@@ -1,0 +1,14 @@
+# I chose to use the runtime that matches the SDK I used
+# https://github.com/dotnet/core/blob/main/release-notes/10.0/10.0.16/10.0.16.md
+FROM mcr.microsoft.com/dotnet/runtime:10.0.16-noble
+
+# https://docs.docker.com/build/building/best-practices/#apt-get
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip
+
+# I used pip because the version of Mercurial from Ubuntu is older
+# https://www.mercurial-scm.org/install
+# https://pip.pypa.io/en/stable/cli/pip_install/#cmdoption-break-system-packages
+RUN pip install --break-system-packages --no-cache-dir mercurial==7.2.6
+
+# https://www.mercurial-scm.org/doc/hg.1.html#environment-variables
+ENV HGENCODING=UTF-8
