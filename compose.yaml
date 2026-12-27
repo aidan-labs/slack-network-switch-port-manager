@@ -1,5 +1,13 @@
 # https://docs.docker.com/reference/compose-file/services/
 services:
+  # Connects Slack to Mercurial
+  slack-to-mercurial:
+    build: .
+    # https://docs.python.org/3/using/cmdline.html#cmdoption-u
+    command: python3 -u slack-to-mercurial/slack_to_mercurial.py
+    volumes:
+      - mercurial-repository:/mercurial-repository
+
   # The web interface built into Mercurial
   # https://www.mercurial-scm.org/help/commands/serve
   # https://www.mercurial-scm.org/help/topics/hgweb

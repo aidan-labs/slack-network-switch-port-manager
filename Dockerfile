@@ -12,3 +12,8 @@ RUN pip install --break-system-packages --no-cache-dir mercurial==7.2.6
 
 # https://www.mercurial-scm.org/doc/hg.1.html#environment-variables
 ENV HGENCODING=UTF-8
+
+# This is the folder that the programs run in
+WORKDIR /slack-network-switch-manager
+COPY slack-to-mercurial/ ./slack-to-mercurial/
+COPY slack-app/ ./slack-app/
