@@ -30,6 +30,29 @@ def read_secret(secret_name: str) -> str:
         return file.read().strip()
 
 
+def only_allow_some_users(
+    context: slack_bolt.BoltContext, ack: slack_bolt.Ack, next
+) -> slack_bolt.BoltResponse | None:
+    """
+    Stops everyone who is not in allowed-slack-user-ids.
+
+    https://docs.slack.dev/tools/bolt-python/concepts/global-middleware
+
+    Args:
+        context: Has the ID of the user.
+        ack: Answers Slack.
+        next: The function that lets the user continue.
+
+    Returns:
+        The answer for a user who is not allowed, or None.
+    """
+    # This file is expected to have one ID on each line.
+    if context.user_id in read_secret("allowed-slack-user-ids").splitlines():
+        return next()
+
+    return ack(text="You do not have permission to use this app.")
+
+
 def open_form(ack: slack_bolt.Ack, body: dict, client) -> None:
     """
     Opens the form with only the closet field.
@@ -61,6 +84,7 @@ def main() -> None:
     mercurial.commit_available_network_switches(available)
 
     app = slack_bolt.App(token=read_secret("slack-bot-token"))
+    app.middleware(only_allow_some_users)
     app.command("/network-switch-manager")(open_form)
 
     socket_mode.SocketModeHandler(app, read_secret("slack-app-token")).start()

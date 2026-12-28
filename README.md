@@ -37,6 +37,12 @@ Then get the bot token. Click **Install App**, install the app to the workspace,
 pbpaste > secrets/slack-bot-token.txt
 ```
 
+Then get the member ID for a user who should be able to use the app. In Slack, open the profile, click the three dots, and click **Copy member ID**. Then run:
+
+```bash
+pbpaste > secrets/allowed-slack-user-ids.txt
+```
+
 Then save the network switch password. Every SR Linux container has the same [public default password](https://containerlab.dev/manual/kinds/srl/#credentials). Change it! This is just here so something is here:
 
 ```bash

@@ -11,6 +11,7 @@ services:
     secrets:
       - slack-app-token
       - slack-bot-token
+      - allowed-slack-user-ids
 
   # Applies the settings in Mercurial to the network switches
   mercurial-to-network-switches:
@@ -61,5 +62,7 @@ secrets:
     file: ./secrets/slack-app-token.txt
   slack-bot-token:
     file: ./secrets/slack-bot-token.txt
+  allowed-slack-user-ids:
+    file: ./secrets/allowed-slack-user-ids.txt
   network-switch-password:
     file: ./secrets/network-switch-password.txt
