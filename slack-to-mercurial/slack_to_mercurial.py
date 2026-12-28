@@ -17,7 +17,7 @@ import slack
 import slack_bolt
 from slack_bolt.adapter import socket_mode
 
-# Only one user can commit at a time or else one could undo the another change made at the same time
+# Only one user can commit at a time or else one could undo another change made at the same time
 # Bolt can answer several users at the same time by using threads
 # https://github.com/slackapi/python-slack-sdk/blob/main/slack_sdk/socket_mode/builtin/client.py
 # https://realpython.com/python-thread-lock/
