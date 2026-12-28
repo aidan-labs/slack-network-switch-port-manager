@@ -152,6 +152,15 @@ def show_confirmation(ack: slack_bolt.Ack, form: dict) -> None:
     port = mercurial.find_port(network_switch, port_name)
     steps = list_change_steps(form, port)
 
+    if port[steps[0]["setting"]] == steps[0]["value"]:
+        # Slack shows this under the port field and keeps the form open
+        # https://docs.slack.dev/tools/bolt-python/concepts/view-submissions
+        # https://developers.google.com/tech-writing/error-messages
+        error = "Port already has this configuration"
+        block_id = f"port-on-{network_switch_name}"
+        ack(response_action="errors", errors={block_id: error})
+        return
+
     descriptions = []
 
     for step in steps:
