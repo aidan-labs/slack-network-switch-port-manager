@@ -6,6 +6,10 @@ Here is just the set up for [Mercurial](https://www.mercurial-scm.org) which inc
 
 The `hgrc` file is the settings file for [Mercurial](https://www.mercurial-scm.org/doc/hgrc.5.html). I made a [hook](https://www.mercurial-scm.org/doc/hgrc.5.html#hooks) so that after each commit, it tells `mercurial-to-network-switches` about the commit and prints the response. It is adapted from [this example](https://book.mercurial-scm.org/read/hook.html#a-short-tutorial-on-using-hooks).
 
+## Commit Messages
+
+I chose to make a _rule_ to follow the way [Mercurial writes its own commit messages](https://wiki.mercurial-scm.org/ContributingChanges), which is `topic: description`, in lowercase and without a period at the end. A future goal is to make this a hood too, so a bad commit can be denied. Also anything in quotes in the commit message can be left as is.
+
 ## Notes for Testing for Myself
 
 ### Create the Testing Machine

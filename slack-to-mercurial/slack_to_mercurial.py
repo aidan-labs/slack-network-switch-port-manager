@@ -7,11 +7,18 @@ https://google.github.io/styleguide/pyguide.html
 """
 
 import json
+import threading
 
 import mercurial
 import slack
 import slack_bolt
 from slack_bolt.adapter import socket_mode
+
+# Only one user can commit at a time or else one could undo the another change made at the same time
+# Bolt can answer several users at the same time by using threads
+# https://github.com/slackapi/python-slack-sdk/blob/main/slack_sdk/socket_mode/builtin/client.py
+# https://realpython.com/python-thread-lock/
+COMMIT_LOCK = threading.Lock()
 
 
 def read_secret(secret_name: str) -> str:
@@ -155,6 +162,34 @@ def show_confirmation(ack: slack_bolt.Ack, form: dict) -> None:
     ack(response_action="push", view=view)
 
 
+def commit_change(ack: slack_bolt.Ack, body: dict, view: dict) -> None:
+    """
+    Commits the change after Confirm is clicked.
+
+    Args:
+        ack: Answers Slack.
+        body: What Slack sent.
+        view: The confirmation as Slack sends it.
+    """
+    ack(response_action="clear")
+    form = json.loads(view["private_metadata"])
+    user_id = body["user"]["id"]
+    user_name = body["user"]["name"]
+    network_switch_name = form["network-switch"]
+    port_name = form["port"]
+
+    with COMMIT_LOCK:
+        network_switch = mercurial.read_network_switch(network_switch_name)
+        port = mercurial.find_port(network_switch, port_name)
+
+        for step in list_change_steps(form, port):
+            port[step["setting"]] = step["value"]
+            mercurial.write_network_switch(network_switch)
+            message = f"{network_switch_name} {port_name}: "
+            message += step["description"]
+            mercurial.commit(f"{user_name} <{user_id}>", message)
+
+
 def main() -> None:
     """
     Prepares the Mercurial repository and then stays connected to Slack.
@@ -174,6 +209,7 @@ def main() -> None:
     app.action("network-switch")(show_next_field)
     app.action("action")(show_next_field)
     app.view("network-switch-form")(answer_form)
+    app.view("network-switch-change-confirmation")(commit_change)
 
     socket_mode.SocketModeHandler(app, read_secret("slack-app-token")).start()
 
