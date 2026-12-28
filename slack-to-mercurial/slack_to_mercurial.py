@@ -294,7 +294,7 @@ def commit_change(ack: slack_bolt.Ack, body: dict, view: dict, client) -> None:
 
             # The hook in Mercurial prints the response of the switch
             try:
-                response = mercurial.commit(f"{user_name} <{user_id}>", message)
+                response = mercurial.commit(f"{user_name} {user_id}", message)
             except RuntimeError as error:
                 # https://docs.slack.dev/messaging/formatting-message-text/#escaping
                 text = "Not committed\n"
