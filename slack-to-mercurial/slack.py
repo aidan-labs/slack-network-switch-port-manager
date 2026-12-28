@@ -90,6 +90,9 @@ def choose_fields_to_show(form: dict) -> list[str]:
     if form["action"] is None:
         return ["closet", "network-switch", "action"]
 
+    if form["action"] == "vlans":
+        return ["closet", "network-switch", "action"]
+
     if form["action"] == "paint":
         return ["closet", "network-switch", "action", "port", "vlan"]
 

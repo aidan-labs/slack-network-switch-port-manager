@@ -137,6 +137,15 @@ let private readPortNamesInVlan (networkSwitchName: string) (vlan: int) : string
     | null -> []
     | interfaces -> [ for item in interfaces.AsArray() -> string(item["name"]).Replace(".0", "") ]
 
+// Describes which ports are in each VLAN
+let describeVlans (networkSwitch: NetworkSwitchSettings) : string =
+    networkSwitch.Vlans
+    |> List.map (fun vlan ->
+        match readPortNamesInVlan networkSwitch.Name vlan with
+        | [] -> $"VLAN {vlan}\nno ports"
+        | portNames -> $"VLAN {vlan}\n" + String.concat "\n" portNames)
+    |> String.concat "\n\n"
+
 // Describes the state of one port
 // To my understanding Admin state is what the port is set to and Oper state is if it is really working
 // Also basically if anything else is actually connected to it or it is idle

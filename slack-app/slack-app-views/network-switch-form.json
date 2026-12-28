@@ -107,6 +107,13 @@
               "text": "View port status"
             },
             "value": "port-status"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "View VLANs"
+            },
+            "value": "vlans"
           }
         ]
       }

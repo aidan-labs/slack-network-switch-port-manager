@@ -29,6 +29,7 @@ let private respondToRequest (request: HttpListenerRequest) : string =
         match request.Url.AbsolutePath with
         | "/apply-commit" -> applyCommit request.QueryString["commit"]
         | "/port-status" -> escapeText (describePortStatus (readNewestSettings ()) portName)
+        | "/vlans" -> describeVlans (readNewestSettings ())
         | path -> $"There is nothing at {path}"
     with error ->
         error.Message

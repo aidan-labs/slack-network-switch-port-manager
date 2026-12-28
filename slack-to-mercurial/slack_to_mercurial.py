@@ -173,6 +173,9 @@ def answer_form(ack: slack_bolt.Ack, body: dict, view: dict, client) -> None:
 
     if form["action"] == "port-status":
         show_details(ack, body, client, form, "Port Status")
+    elif form["action"] == "vlans":
+        show_details(ack, body, client, form, "VLANs")
+
     else:
         show_confirmation(ack, form)
 
