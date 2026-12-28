@@ -8,12 +8,18 @@ open System.Text.Json
 
 // The settings of one port in the file of its network switch
 // https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/records
-type PortSettings = { Name: string; Enabled: bool }
+type PortSettings =
+    {
+        Name: string
+        Vlan: int
+        Enabled: bool
+    }
 
 // The file of one network switch in the Mercurial repository
 type NetworkSwitchSettings =
     {
         Name: string
+        Vlans: int list
         Ports: PortSettings list
     }
 

@@ -72,14 +72,43 @@ let private buildPortCommand (port: PortSettings) : obj =
         value = settings
     |}
 
+// Builds the command for one VLAN and its ports
+// To my understanding SR Linux just calls a VLAN a mac-vrf network instance basically
+// https://learn.srlinux.dev/blog/2024/vlans-on-sr-linux/#mac-vrf
+let private buildVlanCommand (ports: PortSettings list) (vlan: int) : obj =
+    let portsInVlan =
+        ports
+        |> List.filter (fun port -> port.Vlan = vlan)
+        |> List.map (fun port -> {| name = $"{port.Name}.0" |})
+
+    let settings = JsonObject()
+    settings["type"] <- "mac-vrf"
+    settings["admin-state"] <- "enable"
+    settings["interface"] <- JsonSerializer.SerializeToNode(portsInVlan)
+
+    {|
+        action = "replace"
+        path = $"/network-instance[name=vlan-{vlan}]"
+        value = settings
+    |}
+
+
 // Applies all the settings of one network switch or none of them
 // https://learn.srlinux.dev/tutorials/programmability/json-rpc/basics/#set
 // https://learn.srlinux.dev/tutorials/programmability/json-rpc/basics/#multiple-actions
 let applySettings (networkSwitch: NetworkSwitchSettings) : string =
     let portCommands = networkSwitch.Ports |> List.map buildPortCommand
 
+    let vlanCommands =
+        networkSwitch.Vlans |> List.map (buildVlanCommand networkSwitch.Ports)
+
     try
-        callNetworkSwitch networkSwitch.Name "set" {| commands = portCommands |}
+        callNetworkSwitch
+            networkSwitch.Name
+            "set"
+            {|
+                commands = portCommands @ vlanCommands
+            |}
         |> ignore
 
         "Applied to the network switch"

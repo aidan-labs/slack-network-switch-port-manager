@@ -53,6 +53,12 @@ def list_change_steps(form: dict, port: dict) -> list[dict]:
         The setting to change, its new value, and the description of each
         commit.
     """
+    if form["action"] == "paint":
+        old_vlan = port["vlan"]
+        new_vlan = int(form["vlan"])
+        description = f"change vlan from {old_vlan} to {new_vlan}"
+        return [{"setting": "vlan", "value": new_vlan, "description": description}]
+
     if form["action"] == "enable":
         return [{"setting": "enabled", "value": True, "description": "enable"}]
 

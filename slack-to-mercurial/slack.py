@@ -51,12 +51,14 @@ def read_form(view: dict) -> dict:
     )
     action = read_dropdown(fields, "action", "action")
     port = read_dropdown(fields, f"port-on-{network_switch}", "port")
+    vlan = read_dropdown(fields, "vlan", "vlan")
 
     return {
         "closet": closet,
         "network-switch": network_switch,
         "action": action,
         "port": port,
+        "vlan": vlan,
     }
 
 
@@ -78,6 +80,9 @@ def choose_fields_to_show(form: dict) -> list[str]:
 
     if form["action"] is None:
         return ["closet", "network-switch", "action"]
+
+    if form["action"] == "paint":
+        return ["closet", "network-switch", "action", "port", "vlan"]
 
     return ["closet", "network-switch", "action", "port"]
 
@@ -124,6 +129,7 @@ def build_form(form: dict) -> dict:
     closets = []
     network_switches = []
     ports = []
+    vlans = []
 
     for network_switch in available["network-switches"]:
         if network_switch["closet"] not in closets:
@@ -134,6 +140,9 @@ def build_form(form: dict) -> dict:
 
         if network_switch["name"] == network_switch_name:
             ports = network_switch["ports"]
+
+    for vlan in available["vlans"]:
+        vlans.append(str(vlan))
 
     path = "slack-app/slack-app-views/network-switch-form.json"
 
@@ -158,6 +167,8 @@ def build_form(form: dict) -> dict:
         elif block["block_id"] == "port":
             block["block_id"] = f"port-on-{network_switch_name}"
             block["element"]["options"] = build_options(ports)
+        elif block["block_id"] == "vlan":
+            block["element"]["options"] = build_options(vlans)
 
         blocks.append(block)
 

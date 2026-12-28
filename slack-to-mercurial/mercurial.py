@@ -142,6 +142,7 @@ def commit_available_network_switches(available: dict) -> None:
         for port_name in available_network_switch["ports"]:
             port = {
                 "name": port_name,
+                "vlan": available["vlans"][0],
                 "enabled": True,
             }
 
@@ -155,6 +156,7 @@ def commit_available_network_switches(available: dict) -> None:
         write_network_switch(
             {
                 "name": name,
+                "vlans": available["vlans"],
                 "ports": ports,
             }
         )
