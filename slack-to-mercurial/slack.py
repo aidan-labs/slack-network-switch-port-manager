@@ -163,3 +163,25 @@ def build_form(form: dict) -> dict:
 
     view["blocks"] = blocks
     return view
+
+
+def build_confirmation(form: dict, description: str) -> dict:
+    """
+    Builds the view that asks the user to confirm the change.
+
+    Args:
+        form: What the user chose, from read_form.
+        description: The change, in words.
+
+    Returns:
+        The view to send to Slack.
+    """
+    path = "slack-app/slack-app-views/network-switch-change-confirmation.json"
+
+    with open(path, encoding="utf-8") as file:
+        view = json.load(file)
+
+    view["blocks"][0]["text"]["text"] = description
+    # Sent back when Confirm is clicked
+    view["private_metadata"] = json.dumps(form)
+    return view

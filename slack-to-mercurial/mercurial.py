@@ -69,6 +69,27 @@ def write_network_switch(network_switch: dict) -> None:
         file.write("\n")
 
 
+def find_port(network_switch: dict, port_name: str) -> dict:
+    """
+    Finds the settings of one port.
+
+    Args:
+        network_switch: The settings of the network switch.
+        port_name: The name of the port, such as ethernet-1/1.
+
+    Returns:
+        The settings of the port.
+
+    Raises:
+        RuntimeError: The network switch does not have the port.
+    """
+    for port in network_switch["ports"]:
+        if port["name"] == port_name:
+            return port
+
+    raise RuntimeError(f"There is no port named {port_name}")
+
+
 def commit(user_name: str, message: str) -> str:
     """
     Commits every changed file.

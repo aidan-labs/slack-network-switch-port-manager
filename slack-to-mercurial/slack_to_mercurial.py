@@ -30,6 +30,25 @@ def read_secret(secret_name: str) -> str:
         return file.read().strip()
 
 
+def list_change_steps(form: dict, port: dict) -> list[dict]:
+    """
+    Lists the commits that a change needs.
+
+    The descriptions follow the commit messages of Mercurial itself.
+    https://wiki.mercurial-scm.org/ContributingChanges
+
+    Args:
+        form: What the user chose, from slack.read_form.
+        port: The settings of the port now.
+
+    Returns:
+        The setting to change, its new value, and the description of each
+        commit.
+    """
+    if form["action"] == "disable":
+        return [{"setting": "enabled", "value": False, "description": "disable"}]
+
+
 def only_allow_some_users(
     context: slack_bolt.BoltContext, ack: slack_bolt.Ack, next
 ) -> slack_bolt.BoltResponse | None:
@@ -46,7 +65,7 @@ def only_allow_some_users(
     Returns:
         The answer for a user who is not allowed, or None.
     """
-    # This file is expected to have one ID on each line.
+    # This file is expected to have one ID on each line
     if context.user_id in read_secret("allowed-slack-user-ids").splitlines():
         return next()
 
@@ -90,6 +109,45 @@ def show_next_field(ack: slack_bolt.Ack, body: dict, client) -> None:
     client.views_update(view_id=body["view"]["id"], view=view)
 
 
+def answer_form(ack: slack_bolt.Ack, view: dict) -> None:
+    """
+    Answers after Next is clicked.
+
+    https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/
+
+    Args:
+        ack: Answers Slack.
+        view: The form as Slack sends it.
+    """
+    form = slack.read_form(view)
+    show_confirmation(ack, form)
+
+
+def show_confirmation(ack: slack_bolt.Ack, form: dict) -> None:
+    """
+    Shows the change and asks the user to confirm it.
+
+    Args:
+        ack: Answers Slack.
+        form: What the user chose, from slack.read_form.
+    """
+    network_switch_name = form["network-switch"]
+    port_name = form["port"]
+    network_switch = mercurial.read_network_switch(network_switch_name)
+    port = mercurial.find_port(network_switch, port_name)
+    steps = list_change_steps(form, port)
+
+    descriptions = []
+
+    for step in steps:
+        descriptions.append(step["description"])
+
+    description = f"{network_switch_name} {port_name}: "
+    description += ", ".join(descriptions)
+    view = slack.build_confirmation(form, description)
+    ack(response_action="push", view=view)
+
+
 def main() -> None:
     """
     Prepares the Mercurial repository and then stays connected to Slack.
@@ -108,6 +166,7 @@ def main() -> None:
     app.action("closet")(show_next_field)
     app.action("network-switch")(show_next_field)
     app.action("action")(show_next_field)
+    app.view("network-switch-form")(answer_form)
 
     socket_mode.SocketModeHandler(app, read_secret("slack-app-token")).start()
 
