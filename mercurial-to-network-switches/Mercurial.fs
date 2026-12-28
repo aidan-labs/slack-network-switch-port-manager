@@ -52,6 +52,10 @@ let readFileNames () : string list =
 let readChangedFileNames (commitId: string) : string list =
     runHg [ "status"; "--change"; commitId; "--no-status" ] |> readLines
 
+// Reads the settings of one network switch
+let readNetworkSwitchSettings (commitId: string) (fileName: string) : NetworkSwitchSettings =
+    let json = runHg [ "cat"; "--rev"; commitId; fileName ]
+    JsonSerializer.Deserialize<NetworkSwitchSettings>(json, JsonSerializerOptions.Web)
 
 // Describes the 20 newest commits about one port
 let describePortHistory (networkSwitchName: string) (portName: string) : string =
