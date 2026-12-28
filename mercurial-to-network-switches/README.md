@@ -14,6 +14,10 @@ I also used [`replace`](https://learn.srlinux.dev/tutorials/programmability/json
 
 If SR Linux refuses the change, the response says `Not applied to the network switch`, with [the error from SR Linux](https://learn.srlinux.dev/tutorials/programmability/json-rpc/basics/#error-handling) as it is.
 
+## Reading From the Network Switches
+
+I read the state of the ports and VLANs with [the `get` method of SR Linux's JSON-RPC interface](https://learn.srlinux.dev/tutorials/programmability/json-rpc/basics/#get).
+
 ## Notes for Testing for Myself
 
 This needs the files in `secrets/` from [Set Up](../README.md#set-up).
@@ -107,6 +111,12 @@ Should have `admin-state enable`:
 
 ```bash
 docker exec switch-1 sr_cli info from running /interface ethernet-1/3
+```
+
+### Test the Port Status
+
+```bash
+docker compose exec mercurial-to-network-switches curl --silent "http://localhost:8080/port-status?network-switch=switch-1&port=ethernet-1/3"
 ```
 
 ### Delete the Testing Machine

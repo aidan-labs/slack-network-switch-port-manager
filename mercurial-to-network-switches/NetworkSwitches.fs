@@ -118,3 +118,48 @@ let applySettings (networkSwitch: NetworkSwitchSettings) : string =
         "Applied to the network switch"
     with error ->
         $"Not applied to the network switch\n{error.Message}"
+
+// Reads the state at one path
+// https://learn.srlinux.dev/tutorials/programmability/json-rpc/basics/#get
+let private readState (networkSwitchName: string) (path: string) : JsonNode =
+    let parameters =
+        {|
+            commands = [ {| path = path |} ]
+            datastore = "state"
+        |}
+
+    (callNetworkSwitch networkSwitchName "get" parameters)[0]
+
+let private readPortNamesInVlan (networkSwitchName: string) (vlan: int) : string list =
+    let state = readState networkSwitchName $"/network-instance[name=vlan-{vlan}]"
+
+    match state["interface"] with
+    | null -> []
+    | interfaces -> [ for item in interfaces.AsArray() -> string(item["name"]).Replace(".0", "") ]
+
+// Describes the state of one port
+// To my understanding Admin state is what the port is set to and Oper state is if it is really working
+// Also basically if anything else is actually connected to it or it is idle
+// https://www.rfc-editor.org/rfc/rfc2863
+// The names are from the existing model of an interface
+// https://github.com/nokia/srlinux-yang-models/blob/v24.10.7/srlinux-yang-models/srl_nokia/models/interfaces/srl_nokia-interfaces.yang
+let describePortStatus (networkSwitch: NetworkSwitchSettings) (portName: string) : string =
+    let port = readState networkSwitch.Name $"/interface[name={portName}]"
+    let adminState = string (port["admin-state"])
+    let operState = string (port["oper-state"])
+    let label = string (port["description"])
+
+    let vlans =
+        networkSwitch.Vlans
+        |> List.filter (fun vlan -> List.contains portName (readPortNamesInVlan networkSwitch.Name vlan))
+        |> List.map string
+        |> String.concat ", "
+
+    [
+        $"Port: {portName}"
+        $"Admin state: {adminState}"
+        $"Oper state: {operState}"
+        "VLAN: " + (if vlans = "" then "none" else vlans)
+        "Label: " + (if label = "" then "none" else label)
+    ]
+    |> String.concat "\n"

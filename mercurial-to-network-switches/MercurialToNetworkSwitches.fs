@@ -7,6 +7,11 @@ open System.Text
 open Mercurial
 open NetworkSwitches
 
+// Escapes the three characters that Slack reads as formatting
+// https://docs.slack.dev/messaging/formatting-message-text/#escaping
+let private escapeText (text: string) : string =
+    text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;")
+
 // Applies the files that one commit changed
 let private applyCommit (commitId: string) : string =
     readChangedFileNames commitId
@@ -14,9 +19,14 @@ let private applyCommit (commitId: string) : string =
     |> String.concat "\n"
 
 let private respondToRequest (request: HttpListenerRequest) : string =
+    let networkSwitchName = request.QueryString["network-switch"]
+    let portName = request.QueryString["port"]
+    let readNewestSettings () = readNetworkSwitchSettings "tip" $"{networkSwitchName}.json"
+
     try
         match request.Url.AbsolutePath with
         | "/apply-commit" -> applyCommit request.QueryString["commit"]
+        | "/port-status" -> escapeText (describePortStatus (readNewestSettings ()) portName)
         | path -> $"There is nothing at {path}"
     with error ->
         error.Message
