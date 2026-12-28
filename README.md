@@ -1,27 +1,22 @@
 # Slack Network Switch Manager
 
-This was an idea I had a while ago and I originally made it so the bot just used direct SSH. Scary! It was more of a proof-of-concept. This one still isn't perfect, but I made it using infrastructure-as-code practices, making the network switches version controlled. I also used Docker, just for ease of setting up and also for my own practice. I used Mercurial because it had the features I was looking for, like ease of setting up a local repository and having a web view of it all and hooks.
+This was an idea I had a while ago and I originally made it so the bot just used direct SSH. Scary! It was more of a proof-of-concept. This one still isn't perfect or meant for production use. The stack was just for my own learning, specifically Docker and I used Mercurial because it had the features I was looking for, like ease of setting up a local repository and having a web view of it all and hooks. I wanted to adopt IaC practices.
 
-## How It Works
+## How the App Works
 
-First, [`slack-app/`](slack-app/README.md) has the views and configuration of the Slack app. Then [`slack-to-mercurial/`](slack-to-mercurial/README.md) shows those views and commits each change to Mercurial. After each commit, the hook in [`mercurial/`](mercurial/README.md) tells [`mercurial-to-network-switches/`](mercurial-to-network-switches/README.md), which applies the change to the network switches. And then lastly, [`simulated-network-switches/`](simulated-network-switches/README.md) has four virtual network switches to use it all with.
+First, [`slack-app/`](slack-app/README.md) holds the views and configuration of the Slack app. Then [`slack-to-mercurial/`](slack-to-mercurial/README.md) shows those views and commits each change to Mercurial. After each commit, the hook in [`mercurial/`](mercurial/README.md) tells [`mercurial-to-network-switches/`](mercurial-to-network-switches/README.md), which applies the change to the network switches. And then lastly, [`simulated-network-switches/`](simulated-network-switches/README.md) has four virtual network switches and devices to use it all with just cause I needed something to get this project working. The switches and devices could be swapped for some other image, but the app has been more or less built around SR Linux, so it would be toilsome.
 
-## What It Can Do Right Now
+## What the App Does
 
-Just `/network-switch-manager` needs to be invoked in Slack to use it.
+The goal of the app was to streamline basic network switch related IT tasks that usually come across day-to-day in a support role. In Slack just invoke the app via the slash command: `/network-switch-manager` and go from there.
 
-So far here is what can be done:
-
-For a port:
+Current capabilities:
 
 - **Paint**
 - **Enable**
 - **Disable**
 - **Label**
 - **Bounce**
-
-View things:
-
 - **View port status**
 - **View VLANs**
 - **View port history**
@@ -29,13 +24,13 @@ View things:
 
 ## Set Up
 
-I made this on my MacBook with [OrbStack](https://docs.orbstack.dev/).
+I used a MacBook and [OrbStack](https://docs.orbstack.dev/) to create a Linux machine. So, all the instructions assume that same stack.
 
 ### Clone the Project and Make the Secrets Folder
 
+First, clone the repository. Then inside the root of the repository, make the `secrets` folder. All the steps are ran from the root of the repository.
+
 ```bash
-git clone https://github.com/aidan-labs/slack-network-switch-manager
-cd slack-network-switch-manager
 mkdir -p secrets
 ```
 
@@ -70,7 +65,7 @@ Then get the member ID for a user who should be able to use the app. In Slack, o
 pbpaste > secrets/allowed-slack-user-ids.txt
 ```
 
-Then save the network switch password. Every SR Linux container has the same [public default password](https://containerlab.dev/manual/kinds/srl/#credentials), so this is just for the simulated ones:
+Then save the network switch password. Every SR Linux container has the same [public default password](https://containerlab.dev/manual/kinds/srl/#credentials), so this is just for the simulated ones I used to get the app working:
 
 ```bash
 echo 'NokiaSrl1!' > secrets/network-switch-password.txt
@@ -90,13 +85,7 @@ Then, in the Linux machine, install Docker and containerlab using containerlab's
 curl -sL https://containerlab.dev/setup | sudo -E bash -s "all"
 ```
 
-Then leave the Linux machine:
-
-```bash
-exit
-```
-
-Open it again:
+Then leave the Linux machine using `exit` and then open it again:
 
 ```bash
 orb -m slack-network-switch-manager
@@ -110,7 +99,7 @@ In the Linux machine, deploy the network switches:
 sudo containerlab deploy -t simulated-network-switches/simulated-network-switches.clab.yml
 ```
 
-Then start the programs:
+Then start the program:
 
 ```bash
 docker compose up --build --detach
@@ -118,11 +107,10 @@ docker compose logs slack-to-mercurial
 docker compose logs mercurial-to-network-switches
 ```
 
-### Try
+### Try the App
 
-1. In Slack, type `/network-switch-manager`
-2. Choose **Paint**, a closet, a network switch, a port, and a new VLAN
-3. Click **Next**, then **Confirm**
-4. Open <http://localhost:8000> to see the commit in [`hgweb`](https://www.mercurial-scm.org/help/topics/hgweb)
+1. In Slack invoke the app via the slash command: `/network-switch-manager`
+2. Choose any action and go from there
+3. Open <http://localhost:8000> to see the commit in [`hgweb`](https://www.mercurial-scm.org/help/topics/hgweb)
 
 The message from the bot also has a link to the commit.
