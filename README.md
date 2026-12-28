@@ -6,6 +6,27 @@ This was an idea I had a while ago and I originally made it so the bot just used
 
 First, [`slack-app/`](slack-app/README.md) has the views and configuration of the Slack app. Then [`slack-to-mercurial/`](slack-to-mercurial/README.md) shows those views and commits each change to Mercurial. After each commit, the hook in [`mercurial/`](mercurial/README.md) tells [`mercurial-to-network-switches/`](mercurial-to-network-switches/README.md), which applies the change to the network switches. And then lastly, [`simulated-network-switches/`](simulated-network-switches/README.md) has four virtual network switches to use it all with.
 
+## What It Can Do Right Now
+
+Just `/network-switch-manager` needs to be invoked in Slack to use it.
+
+So far here is what can be done:
+
+For a port:
+
+- **Paint**
+- **Enable**
+- **Disable**
+- **Label**
+- **Bounce**
+
+View things:
+
+- **View port status**
+- **View VLANs**
+- **View port history**
+- **Find a device**
+
 ## Set Up
 
 I made this on my MacBook with [OrbStack](https://docs.orbstack.dev/).
@@ -97,10 +118,10 @@ docker compose logs slack-to-mercurial
 docker compose logs mercurial-to-network-switches
 ```
 
-### Try It
+### Try
 
 1. In Slack, type `/network-switch-manager`
-2. Choose an action, a closet, and a network switch, and fill in the rest
+2. Choose **Paint**, a closet, a network switch, a port, and a new VLAN
 3. Click **Next**, then **Confirm**
 4. Open <http://localhost:8000> to see the commit in [`hgweb`](https://www.mercurial-scm.org/help/topics/hgweb)
 
