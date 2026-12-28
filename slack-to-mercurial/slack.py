@@ -81,25 +81,25 @@ def choose_fields_to_show(form: dict) -> list[str]:
     Returns:
         The names of the fields, in order.
     """
+    if form["action"] is None:
+        return ["action"]
+
     if form["closet"] is None:
-        return ["closet"]
+        return ["action", "closet"]
 
     if form["network-switch"] is None:
-        return ["closet", "network-switch"]
-
-    if form["action"] is None:
-        return ["closet", "network-switch", "action"]
+        return ["action", "closet", "network-switch"]
 
     if form["action"] == "vlans":
-        return ["closet", "network-switch", "action"]
+        return ["action", "closet", "network-switch"]
 
     if form["action"] == "paint":
-        return ["closet", "network-switch", "action", "port", "vlan"]
+        return ["action", "closet", "network-switch", "port", "vlan"]
 
     if form["action"] == "label":
-        return ["closet", "network-switch", "action", "port", "label"]
+        return ["action", "closet", "network-switch", "port", "label"]
 
-    return ["closet", "network-switch", "action", "port"]
+    return ["action", "closet", "network-switch", "port"]
 
 
 def build_options(names: list[str]) -> list[dict]:

@@ -116,7 +116,7 @@ def only_allow_some_users(
 
 def open_form(ack: slack_bolt.Ack, body: dict, client) -> None:
     """
-    Opens the form with only the closet field.
+    Opens the form with only the action field.
 
     https://docs.slack.dev/tools/bolt-python/concepts/commands
     https://docs.slack.dev/interactivity/implementing-slash-commands/
@@ -128,7 +128,7 @@ def open_form(ack: slack_bolt.Ack, body: dict, client) -> None:
         client: The slack_sdk.WebClient that calls the Slack API.
     """
     ack()
-    empty_form = {"closet": None, "network-switch": None}
+    empty_form = {"action": None, "closet": None, "network-switch": None}
     view = slack.build_form(empty_form)
     client.views_open(trigger_id=body["trigger_id"], view=view)
 

@@ -12,50 +12,6 @@
   "blocks": [
     {
       "type": "input",
-      "block_id": "closet",
-      "label": {
-        "type": "plain_text",
-        "text": "Closet"
-      },
-      "dispatch_action": true,
-      "element": {
-        "type": "static_select",
-        "action_id": "closet",
-        "options": [
-          {
-            "text": {
-              "type": "plain_text",
-              "text": "CLOSET_NAME"
-            },
-            "value": "CLOSET_NAME"
-          }
-        ]
-      }
-    },
-    {
-      "type": "input",
-      "block_id": "network-switch",
-      "label": {
-        "type": "plain_text",
-        "text": "Switch"
-      },
-      "dispatch_action": true,
-      "element": {
-        "type": "static_select",
-        "action_id": "network-switch",
-        "options": [
-          {
-            "text": {
-              "type": "plain_text",
-              "text": "NETWORK_SWITCH_NAME"
-            },
-            "value": "NETWORK_SWITCH_NAME"
-          }
-        ]
-      }
-    },
-    {
-      "type": "input",
       "block_id": "action",
       "label": {
         "type": "plain_text",
@@ -121,6 +77,50 @@
               "text": "View port history"
             },
             "value": "port-history"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "closet",
+      "label": {
+        "type": "plain_text",
+        "text": "Closet"
+      },
+      "dispatch_action": true,
+      "element": {
+        "type": "static_select",
+        "action_id": "closet",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "CLOSET_NAME"
+            },
+            "value": "CLOSET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "network-switch",
+      "label": {
+        "type": "plain_text",
+        "text": "Switch"
+      },
+      "dispatch_action": true,
+      "element": {
+        "type": "static_select",
+        "action_id": "network-switch",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "NETWORK_SWITCH_NAME"
+            },
+            "value": "NETWORK_SWITCH_NAME"
           }
         ]
       }
