@@ -30,6 +30,7 @@ let private respondToRequest (request: HttpListenerRequest) : string =
         | "/apply-commit" -> applyCommit request.QueryString["commit"]
         | "/port-status" -> escapeText (describePortStatus (readNewestSettings ()) portName)
         | "/vlans" -> describeVlans (readNewestSettings ())
+        | "/port-history" -> describePortHistory networkSwitchName portName
         | path -> $"There is nothing at {path}"
     with error ->
         error.Message

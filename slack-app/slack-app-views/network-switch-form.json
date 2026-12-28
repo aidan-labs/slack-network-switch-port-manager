@@ -114,6 +114,13 @@
               "text": "View VLANs"
             },
             "value": "vlans"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "View port history"
+            },
+            "value": "port-history"
           }
         ]
       }

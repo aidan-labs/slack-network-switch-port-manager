@@ -18,6 +18,12 @@ If SR Linux refuses the change, the response says `Not applied to the network sw
 
 I read the state of the ports and VLANs with [the `get` method of SR Linux's JSON-RPC interface](https://learn.srlinux.dev/tutorials/programmability/json-rpc/basics/#get).
 
+## Port History
+
+The port history is the 20 newest commits about a port, from [`hg log`](https://www.mercurial-scm.org/help/commands/log).
+
+The date is written like [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6). I left out the seconds, and used a space instead of the `T` because it is easier to read in my opinion.
+
 ## Notes for Testing for Myself
 
 This needs the files in `secrets/` from [Set Up](../README.md#set-up).

@@ -172,3 +172,24 @@ let describePortStatus (networkSwitch: NetworkSwitchSettings) (portName: string)
         "Label: " + (if label = "" then "none" else label)
     ]
     |> String.concat "\n"
+
+// Describes the 20 newest commits about one port
+let describePortHistory (networkSwitchName: string) (portName: string) : string =
+    let topic = $"{networkSwitchName} {portName}: "
+
+    // https://www.mercurial-scm.org/help/topics/templating#keywords
+    // https://docs.slack.dev/messaging/formatting-message-text/#linking-urls
+    let link = "<http://localhost:8000/rev/{node|short}|{node|short}>"
+    // https://www.rfc-editor.org/rfc/rfc3339#section-5.6
+    let time = "{date(date, '%Y-%m-%d %H:%M')} UTC"
+    let userName = "{sub(' <.*', '', user)|escape}"
+    let template = $"{link}\n{time} by {userName}\n" + "{desc|escape}\n\n"
+
+    // https://www.mercurial-scm.org/doc/hg.1.html#revsets
+    let revisions = $"reverse(desc('{topic}'))"
+
+    match runHg [ "log"; "--rev"; revisions; "--limit"; "20"; "--template"; template ] with
+    | "" -> "No changes yet"
+    | history ->
+        // https://docs.slack.dev/messaging/formatting-message-text/#escaping
+        history.Trim().Replace(topic, "").Replace("&quot;", "\"").Replace("&#39;", "'")
