@@ -278,7 +278,9 @@ def commit_change(ack: slack_bolt.Ack, body: dict, view: dict, client) -> None:
     ack(response_action="clear")
     form = json.loads(view["private_metadata"])
     user_id = body["user"]["id"]
-    user_name = body["user"]["name"]
+    # https://docs.slack.dev/reference/methods/users.info/
+    user = client.users_info(user=user_id)["user"]
+    user_name = user["real_name"]
     network_switch_name = form["network-switch"]
     port_name = form["port"]
 

@@ -67,7 +67,7 @@ let describePortHistory (networkSwitchName: string) (portName: string) : string 
     // https://www.rfc-editor.org/rfc/rfc3339#section-5.6
     let time = "{date(date, '%Y-%m-%d %H:%M')} UTC"
     // Leaves out the Slack ID
-    let userName = "{sub(' .*', '', user)|escape}"
+    let userName = "{sub(' [^ ]*$', '', user)|escape}"
     let template = $"{link}\n{time} by {userName}\n" + "{desc|escape}\n\n"
 
     // https://www.mercurial-scm.org/doc/hg.1.html#revsets
