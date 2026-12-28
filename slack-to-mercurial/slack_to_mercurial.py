@@ -6,6 +6,7 @@ https://docs.slack.dev/apis/events-api/using-socket-mode/
 https://google.github.io/styleguide/pyguide.html
 """
 
+import html
 import json
 import threading
 
@@ -162,14 +163,18 @@ def show_confirmation(ack: slack_bolt.Ack, form: dict) -> None:
     ack(response_action="push", view=view)
 
 
-def commit_change(ack: slack_bolt.Ack, body: dict, view: dict) -> None:
+def commit_change(ack: slack_bolt.Ack, body: dict, view: dict, client) -> None:
     """
     Commits the change after Confirm is clicked.
+
+    The user gets a message about each commit.
+    https://docs.slack.dev/reference/methods/chat.postMessage/
 
     Args:
         ack: Answers Slack.
         body: What Slack sent.
         view: The confirmation as Slack sends it.
+        client: The slack_sdk.WebClient that calls the Slack API.
     """
     ack(response_action="clear")
     form = json.loads(view["private_metadata"])
@@ -187,7 +192,25 @@ def commit_change(ack: slack_bolt.Ack, body: dict, view: dict) -> None:
             mercurial.write_network_switch(network_switch)
             message = f"{network_switch_name} {port_name}: "
             message += step["description"]
-            mercurial.commit(f"{user_name} <{user_id}>", message)
+
+            # The hook in Mercurial prints the response of the switch
+            try:
+                response = mercurial.commit(f"{user_name} <{user_id}>", message)
+            except RuntimeError as error:
+                # https://docs.slack.dev/messaging/formatting-message-text/#escaping
+                text = "Not committed\n"
+                text += html.escape(str(error), quote=False)
+                client.chat_postMessage(channel=user_id, text=text)
+                return
+
+            # Opens the page of the commit in hgweb
+            # https://docs.slack.dev/messaging/formatting-message-text/#linking-urls
+            link = "<http://localhost:8000/rev/{node|short}|{node|short}>"
+            link = mercurial.run_hg(["log", "--rev", "tip", "--template", link])
+            text = f"Committed changeset {link}\n"
+            text += html.escape(f"{message}\n{response}", quote=False)
+            # A user ID as the channel sends a direct message
+            client.chat_postMessage(channel=user_id, text=text)
 
 
 def main() -> None:
@@ -210,7 +233,6 @@ def main() -> None:
     app.action("action")(show_next_field)
     app.view("network-switch-form")(answer_form)
     app.view("network-switch-change-confirmation")(commit_change)
-
     socket_mode.SocketModeHandler(app, read_secret("slack-app-token")).start()
 
 

@@ -97,3 +97,5 @@ docker compose logs mercurial-to-network-switches
 2. Choose a closet, a network switch, and an action, and fill in the rest
 3. Click **Next**, then **Confirm**
 4. Open <http://localhost:8000> to see the commit in [`hgweb`](https://www.mercurial-scm.org/help/topics/hgweb)
+
+The message from the bot also has a link to the commit.
