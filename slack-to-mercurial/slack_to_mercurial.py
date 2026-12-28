@@ -120,6 +120,13 @@ def answer_form(ack: slack_bolt.Ack, view: dict) -> None:
         view: The form as Slack sends it.
     """
     form = slack.read_form(view)
+
+    for field in slack.choose_fields_to_show(form):
+        if form[field] is None:
+            # Next was clicked too soon so show the form again
+            ack(response_action="update", view=slack.build_form(form))
+            return
+
     show_confirmation(ack, form)
 
 
