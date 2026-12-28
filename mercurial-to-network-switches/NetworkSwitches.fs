@@ -85,10 +85,19 @@ let private buildVlanCommand (ports: PortSettings list) (vlan: int) : obj =
         |> List.filter (fun port -> port.Vlan = vlan)
         |> List.map (fun port -> {| name = $"{port.Name}.0" |})
 
+    // Learns the IP address of each device from the ARP messages it sends
+    // https://documentation.nokia.com/srlinux/24-10/books/vpn-services/evpn-vxlan-tunnels-layer-2.html
+    let proxyArp = JsonObject()
+    proxyArp["admin-state"] <- "enable"
+    proxyArp["dynamic-learning"] <- JsonObject()
+    proxyArp["dynamic-learning"]["admin-state"] <- "enable"
+
     let settings = JsonObject()
     settings["type"] <- "mac-vrf"
     settings["admin-state"] <- "enable"
     settings["interface"] <- JsonSerializer.SerializeToNode(portsInVlan)
+    settings["bridge-table"] <- JsonObject()
+    settings["bridge-table"]["proxy-arp"] <- proxyArp
 
     {|
         action = "replace"
@@ -183,16 +192,32 @@ let private readTable (networkSwitchName: string) (path: string) (listName: stri
 // https://learn.srlinux.dev/cli/show-commands/network-instance/
 // Another tool for SR Linux reads the same table
 // https://github.com/srl-labs/nornir-srl/blob/main/nornir_srl/connections/layer2.py
+// The proxy-ARP table has the MAC address of each IP address
+// https://github.com/nokia/srlinux-yang-models/blob/v24.10.7/srlinux-yang-models/srl_nokia/models/network-instance/srl_nokia-bridge-table-proxy-arp-nd.yang
 let private findDeviceInVlan (networkSwitchName: string) (address: string) (vlan: int) : string list =
     let path = $"/network-instance[name=vlan-{vlan}]/bridge-table"
+
+    let ipRows =
+        readTable networkSwitchName $"{path}/proxy-arp/table-entries" "neighbor"
 
     [
         for row in readTable networkSwitchName $"{path}/mac-table" "mac" do
             let macAddress = string (row["address"])
             let portName = string(row["destination"]).Replace(".0", "")
 
-            if macAddress = address then
-                $"Switch: {networkSwitchName}\nPort: {portName}\nVLAN: {vlan}\nMAC: {macAddress}"
+            let ipAddresses =
+                ipRows
+                |> List.filter (fun ipRow -> string (ipRow["link-layer-address"]) = macAddress)
+                |> List.map (fun ipRow -> string (ipRow["ipv4-address"]))
+
+            let ipText =
+                if ipAddresses.IsEmpty then
+                    "none"
+                else
+                    String.concat ", " ipAddresses
+
+            if macAddress = address || List.contains address ipAddresses then
+                $"Switch: {networkSwitchName}\nPort: {portName}\nVLAN: {vlan}\nMAC: {macAddress}\nIP: {ipText}"
     ]
 
 // Describes where a device is

@@ -93,11 +93,15 @@
       "block_id": "address",
       "label": {
         "type": "plain_text",
-        "text": "MAC address"
+        "text": "MAC or IP address"
       },
       "element": {
         "type": "plain_text_input",
-        "action_id": "address"
+        "action_id": "address",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "02:00:00:00:00:01 or 10.0.10.1"
+        }
       }
     },
     {

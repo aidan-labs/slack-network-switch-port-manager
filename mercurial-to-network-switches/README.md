@@ -22,6 +22,8 @@ I read the state of the ports and VLANs with [the `get` method of SR Linux's JSO
 
 A request to `/find-device` looks for a device on every network switch. Each one has a [MAC table](https://learn.srlinux.dev/cli/show-commands/network-instance/), which has the port that each MAC address was last seen on.
 
+The MAC table does not have IP addresses, so I also turned on [proxy-ARP with dynamic learning](https://documentation.nokia.com/srlinux/24-10/books/vpn-services/evpn-vxlan-tunnels-layer-2.html). The network switch then learns the IP address of a device from the ARP messages that the device sends. A device that has not sent any yet can only be found by its MAC address.
+
 ## Port History
 
 The port history is the 20 newest commits about a port, from [`hg log`](https://www.mercurial-scm.org/help/commands/log).
