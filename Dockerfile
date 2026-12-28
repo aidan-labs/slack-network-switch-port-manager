@@ -1,3 +1,16 @@
+# This was all adapted from the example Microsoft has for a console app
+# https://learn.microsoft.com/en-us/dotnet/core/docker/build-container
+
+# Builds the program
+# https://github.com/dotnet/core/blob/main/release-notes/10.0/10.0.16/10.0.16.md
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble AS build
+# The folder inside the image that the next commands run in
+WORKDIR /mercurial-to-network-switches
+COPY mercurial-to-network-switches/ ./
+RUN dotnet restore
+RUN dotnet publish -o out
+
+# The image that runs
 # I chose to use the runtime that matches the SDK I used
 # https://github.com/dotnet/core/blob/main/release-notes/10.0/10.0.16/10.0.16.md
 FROM mcr.microsoft.com/dotnet/runtime:10.0.16-noble
@@ -15,5 +28,6 @@ ENV HGENCODING=UTF-8
 
 # This is the folder that the programs run in
 WORKDIR /slack-network-switch-manager
+COPY --from=build /mercurial-to-network-switches/out ./mercurial-to-network-switches/
 COPY slack-to-mercurial/ ./slack-to-mercurial/
 COPY slack-app/ ./slack-app/

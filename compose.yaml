@@ -8,6 +8,20 @@ services:
     volumes:
       - mercurial-repository:/mercurial-repository
 
+  # Applies the settings in Mercurial to the network switches
+  mercurial-to-network-switches:
+    build: .
+    command: dotnet mercurial-to-network-switches/MercurialToNetworkSwitches.dll
+    volumes:
+      - mercurial-repository:/mercurial-repository
+    # The clab network is for the network switches and default is for the other services
+    # https://docs.docker.com/compose/how-tos/networking/
+    networks:
+      - clab
+      - default
+    secrets:
+      - network-switch-password
+
   # The web interface built into Mercurial
   # https://www.mercurial-scm.org/help/commands/serve
   # https://www.mercurial-scm.org/help/topics/hgweb
@@ -27,3 +41,16 @@ services:
 # https://docs.docker.com/reference/compose-file/volumes/
 volumes:
   mercurial-repository:
+
+# This network is already created by containerlab and is external
+# https://containerlab.dev/manual/network/#default-settings
+# https://docs.docker.com/compose/how-tos/networking/#use-an-existing-external-network
+networks:
+  clab:
+    name: clab
+    external: true
+
+# https://docs.docker.com/compose/how-tos/use-secrets/
+secrets:
+  network-switch-password:
+    file: ./secrets/network-switch-password.txt
