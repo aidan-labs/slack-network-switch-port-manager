@@ -42,6 +42,8 @@ def list_change_steps(form: dict, port: dict) -> list[dict]:
     """
     Lists the commits that a change needs.
 
+    Only bouncing a port needs two.
+
     The descriptions follow the commit messages of Mercurial itself.
     https://wiki.mercurial-scm.org/ContributingChanges
 
@@ -73,6 +75,19 @@ def list_change_steps(form: dict, port: dict) -> list[dict]:
 
     if form["action"] == "disable":
         return [{"setting": "enabled", "value": False, "description": "disable"}]
+
+    return [
+        {
+            "setting": "enabled",
+            "value": False,
+            "description": "disable for bounce",
+        },
+        {
+            "setting": "enabled",
+            "value": True,
+            "description": "enable after bounce",
+        },
+    ]
 
 
 def only_allow_some_users(
