@@ -5,8 +5,12 @@ services:
     build: .
     # https://docs.python.org/3/using/cmdline.html#cmdoption-u
     command: python3 -u slack-to-mercurial/slack_to_mercurial.py
+    restart: unless-stopped
     volumes:
       - mercurial-repository:/mercurial-repository
+    secrets:
+      - slack-app-token
+      - slack-bot-token
 
   # Applies the settings in Mercurial to the network switches
   mercurial-to-network-switches:
@@ -53,5 +57,9 @@ networks:
 
 # https://docs.docker.com/compose/how-tos/use-secrets/
 secrets:
+  slack-app-token:
+    file: ./secrets/slack-app-token.txt
+  slack-bot-token:
+    file: ./secrets/slack-bot-token.txt
   network-switch-password:
     file: ./secrets/network-switch-password.txt

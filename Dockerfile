@@ -26,6 +26,9 @@ RUN pip install --break-system-packages --no-cache-dir mercurial==7.2.6
 # Sends requests to mercurial-to-network-switches
 RUN apt-get update && apt-get install -y --no-install-recommends curl
 
+COPY slack-to-mercurial/requirements.txt ./
+RUN pip install --break-system-packages --no-cache-dir -r requirements.txt
+
 # https://www.mercurial-scm.org/doc/hg.1.html#environment-variables
 ENV HGENCODING=UTF-8
 # https://www.mercurial-scm.org/doc/hgrc.5.html#files

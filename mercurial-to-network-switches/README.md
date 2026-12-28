@@ -16,6 +16,8 @@ If SR Linux refuses the change, the response says `Not applied to the network sw
 
 ## Notes for Testing for Myself
 
+This needs the files in `secrets/` from [Set Up](../README.md#set-up).
+
 ### Create the Testing Machine
 
 All ran from the root folder of the project.

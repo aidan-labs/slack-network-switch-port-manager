@@ -54,6 +54,8 @@ Then open <http://localhost:8000> and check the commit.
 
 ### Test the Hook
 
+This needs the files in `secrets/` from [Set Up](../README.md#set-up).
+
 Save the [public default password](https://containerlab.dev/manual/kinds/srl/#credentials) of SR Linux:
 
 ```bash
