@@ -9,6 +9,8 @@ https://google.github.io/styleguide/pyguide.html
 import html
 import json
 import threading
+import time
+import urllib.request
 
 import mercurial
 import slack
@@ -41,7 +43,6 @@ def read_secret(secret_name: str) -> str:
 def list_change_steps(form: dict, port: dict) -> list[dict]:
     """
     Lists the commits that a change needs.
-
     Only bouncing a port needs two.
 
     The descriptions follow the commit messages of Mercurial itself.
@@ -150,7 +151,7 @@ def show_next_field(ack: slack_bolt.Ack, body: dict, client) -> None:
     client.views_update(view_id=body["view"]["id"], view=view)
 
 
-def answer_form(ack: slack_bolt.Ack, view: dict) -> None:
+def answer_form(ack: slack_bolt.Ack, body: dict, view: dict, client) -> None:
     """
     Answers after Next is clicked.
 
@@ -158,7 +159,9 @@ def answer_form(ack: slack_bolt.Ack, view: dict) -> None:
 
     Args:
         ack: Answers Slack.
+        body: What Slack sent.
         view: The form as Slack sends it.
+        client: The slack_sdk.WebClient that calls the Slack API.
     """
     form = slack.read_form(view)
 
@@ -168,7 +171,10 @@ def answer_form(ack: slack_bolt.Ack, view: dict) -> None:
             ack(response_action="update", view=slack.build_form(form))
             return
 
-    show_confirmation(ack, form)
+    if form["action"] == "port-status":
+        show_details(ack, body, client, form, "Port Status")
+    else:
+        show_confirmation(ack, form)
 
 
 def show_confirmation(ack: slack_bolt.Ack, form: dict) -> None:
@@ -203,6 +209,52 @@ def show_confirmation(ack: slack_bolt.Ack, form: dict) -> None:
     description += ", ".join(descriptions)
     view = slack.build_confirmation(form, description)
     ack(response_action="push", view=view)
+
+
+def show_details(
+    ack: slack_bolt.Ack, body: dict, client, form: dict, title: str
+) -> None:
+    """
+    Shows the response of mercurial-to-network-switches.
+
+    It shows loading first and then replaces it, because Slack wants an answer
+    within three seconds.
+    https://docs.slack.dev/interactivity/handling-user-interaction
+    https://docs.slack.dev/surfaces/modals
+
+    Args:
+        ack: Answers Slack.
+        body: What Slack sent.
+        client: The slack_sdk.WebClient that calls the Slack API.
+        form: What the user chose, from slack.read_form.
+        title: The title of the view.
+    """
+    # Slack uses this ID to find the view again
+    # The trigger ID is different each time, so it can be the ID of the view too
+    # https://docs.slack.dev/reference/methods/views.update/
+    external_id = body["trigger_id"]
+    view = slack.build_details(title, "Loading...", external_id)
+    ack(response_action="push", view=view)
+
+    action = form["action"]
+    network_switch_name = form["network-switch"]
+    port_name = form["port"]
+    address = f"http://mercurial-to-network-switches:8080/{action}"
+    address += f"?network-switch={network_switch_name}&port={port_name}"
+
+    # https://docs.python.org/3/library/urllib.request.html#urllib.request.urlopen
+    try:
+        with urllib.request.urlopen(address) as response:
+            text = response.read().decode()
+    except OSError as error:
+        # https://docs.slack.dev/messaging/formatting-message-text/#escaping
+        text = html.escape(str(error), quote=False)
+
+    # Slack cannot find the view until it has opened
+    # https://docs.python.org/3/library/time.html#time.sleep
+    time.sleep(1)
+    view = slack.build_details(title, text, external_id)
+    client.views_update(external_id=external_id, view=view)
 
 
 def commit_change(ack: slack_bolt.Ack, body: dict, view: dict, client) -> None:

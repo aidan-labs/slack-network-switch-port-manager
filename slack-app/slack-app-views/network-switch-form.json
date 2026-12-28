@@ -100,6 +100,13 @@
               "text": "Bounce"
             },
             "value": "bounce"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "View port status"
+            },
+            "value": "port-status"
           }
         ]
       }

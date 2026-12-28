@@ -208,3 +208,31 @@ def build_confirmation(form: dict, description: str) -> dict:
     # Sent back when Confirm is clicked
     view["private_metadata"] = json.dumps(form)
     return view
+
+
+def build_details(title: str, text: str, external_id: str) -> dict:
+    """
+    Builds the view that shows text.
+
+    Args:
+        title: The title of the view.
+        text: The text to show. Each paragraph becomes its own block.
+        external_id: The ID to find the view again with.
+
+    Returns:
+        The view to send to Slack.
+    """
+    path = "slack-app/slack-app-views/network-switch-details.json"
+
+    with open(path, encoding="utf-8") as file:
+        view = json.load(file)
+
+    view["title"]["text"] = title
+    view["external_id"] = external_id
+    view["blocks"] = []
+
+    for paragraph in text.split("\n\n"):
+        block_text = {"type": "mrkdwn", "text": paragraph}
+        view["blocks"].append({"type": "section", "text": block_text})
+
+    return view

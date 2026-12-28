@@ -1,0 +1,21 @@
+{
+  "type": "modal",
+  "callback_id": "network-switch-details",
+  "title": {
+    "type": "plain_text",
+    "text": "VIEW_NAME"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Back"
+  },
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Loading..."
+      }
+    }
+  ]
+}
