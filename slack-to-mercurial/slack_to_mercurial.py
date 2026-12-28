@@ -335,7 +335,7 @@ def main() -> None:
 
     app = slack_bolt.App(token=read_secret("slack-bot-token"))
     app.middleware(only_allow_some_users)
-    app.command("/network-switch-manager")(open_form)
+    app.command("/network-switch-port-manager")(open_form)
     app.action("closet")(show_next_field)
     app.action("network-switch")(show_next_field)
     app.action("action")(show_next_field)

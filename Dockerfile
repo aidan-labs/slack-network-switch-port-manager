@@ -35,7 +35,7 @@ ENV HGENCODING=UTF-8
 COPY mercurial/hgrc /etc/mercurial/hgrc
 
 # This is the folder that the programs run in
-WORKDIR /slack-network-switch-manager
+WORKDIR /slack-network-switch-port-manager
 COPY --from=build /mercurial-to-network-switches/out ./mercurial-to-network-switches/
 COPY slack-to-mercurial/ ./slack-to-mercurial/
 COPY slack-app/ ./slack-app/

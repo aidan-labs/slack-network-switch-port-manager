@@ -1,4 +1,4 @@
-# Slack Network Switch Manager
+# Slack Network Switch Port Manager
 
 This was an idea I had a while ago and I originally made it so the bot just used direct SSH. Scary! It was more of a proof-of-concept. This one still isn't perfect or meant for production use. The stack was just for my own learning, specifically Docker and I used Mercurial because it had the features I was looking for, like ease of setting up a local repository and having a web view of it all and hooks. I wanted to adopt IaC practices.
 
@@ -8,7 +8,7 @@ First, [`slack-app/`](slack-app/README.md) holds the views and configuration of 
 
 ## What the App Does
 
-The goal of the app was to streamline basic network switch related IT tasks that usually come across day-to-day in a support role. In Slack just invoke the app via the slash command: `/network-switch-manager` and go from there.
+The goal of the app was to streamline basic network switch related IT tasks that usually come across day-to-day in a support role. In Slack just invoke the app via the slash command: `/network-switch-port-manager` and go from there.
 
 Current capabilities:
 
@@ -47,7 +47,7 @@ open "https://api.slack.com/apps?new_app=1"
 
 ### Save the Secrets
 
-First get the app token. Click **Basic Information**, then under **App-Level Tokens**, generate a token with the `connections:write` scope. Name it something like **Network Switch Manager**. Copy it, then run:
+First get the app token. Click **Basic Information**, then under **App-Level Tokens**, generate a token with the `connections:write` scope. Name it something like **Network Switch Port Manager**. Copy it, then run:
 
 ```bash
 pbpaste > secrets/slack-app-token.txt
@@ -75,8 +75,8 @@ chmod 600 secrets/*.txt
 ### Create the Linux Machine
 
 ```bash
-orb create ubuntu:noble slack-network-switch-manager
-orb -m slack-network-switch-manager
+orb create ubuntu:noble slack-network-switch-port-manager
+orb -m slack-network-switch-port-manager
 ```
 
 Then, in the Linux machine, install Docker and containerlab using containerlab's [quick setup script](https://github.com/srl-labs/containerlab/blob/main/utils/quick-setup.sh):
@@ -88,7 +88,7 @@ curl -sL https://containerlab.dev/setup | sudo -E bash -s "all"
 Then leave the Linux machine using `exit` and then open it again:
 
 ```bash
-orb -m slack-network-switch-manager
+orb -m slack-network-switch-port-manager
 ```
 
 ### Start Everything
@@ -109,7 +109,7 @@ docker compose logs mercurial-to-network-switches
 
 ### Try the App
 
-1. In Slack invoke the app via the slash command: `/network-switch-manager`
+1. In Slack invoke the app via the slash command: `/network-switch-port-manager`
 2. Choose any action and go from there
 3. Open <http://localhost:8000> to see the commit in [`hgweb`](https://www.mercurial-scm.org/help/topics/hgweb)
 

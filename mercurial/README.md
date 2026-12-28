@@ -34,7 +34,7 @@ curl -sL https://containerlab.dev/setup | sudo -E bash -s "all"
 Then leave the Linux machine using `exit` and then open it again:
 
 ```bash
-orb -m slack-network-switch-manager
+orb -m slack-network-switch-port-manager
 ```
 
 ### Make a Commit
