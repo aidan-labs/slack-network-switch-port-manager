@@ -28,6 +28,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl
 
 # https://www.mercurial-scm.org/doc/hg.1.html#environment-variables
 ENV HGENCODING=UTF-8
+# https://www.mercurial-scm.org/doc/hgrc.5.html#files
+COPY mercurial/hgrc /etc/mercurial/hgrc
 
 # This is the folder that the programs run in
 WORKDIR /slack-network-switch-manager

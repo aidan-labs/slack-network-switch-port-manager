@@ -1,0 +1,8 @@
+# https://www.mercurial-scm.org/doc/hgrc.5.html#hooks
+[hooks]
+# Tells mercurial-to-network-switches about the commit and prints the response
+# https://book.mercurial-scm.org/read/hook.html#an-overview-of-hooks-in-mercurial
+# https://book.mercurial-scm.org/read/hook.html#a-short-tutorial-on-using-hooks
+# https://curl.se/docs/manpage.html
+# Mercurial puts the ID of the commit in HG_NODE
+commit = curl --silent "http://mercurial-to-network-switches:8080/apply-commit?commit=$HG_NODE" || echo "Not applied to the network switch because mercurial-to-network-switches did not respond"

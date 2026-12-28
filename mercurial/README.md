@@ -2,6 +2,10 @@
 
 Here is just the set up for [Mercurial](https://www.mercurial-scm.org) which includes using `hg serve` to use [`hgweb`](https://www.mercurial-scm.org/help/topics/hgweb). The repository itself is in the `mercurial-repository` Docker volume.
 
+## Hook
+
+The `hgrc` file is the settings file for [Mercurial](https://www.mercurial-scm.org/doc/hgrc.5.html). I made a [hook](https://www.mercurial-scm.org/doc/hgrc.5.html#hooks) so that after each commit, it tells `mercurial-to-network-switches` about the commit and prints the response. It is adapted from [this example](https://book.mercurial-scm.org/read/hook.html#a-short-tutorial-on-using-hooks).
+
 ## Notes for Testing for Myself
 
 ### Create the Testing Machine
@@ -46,7 +50,36 @@ docker compose up --detach hgweb
 docker compose exec hgweb hg commit --config ui.allowemptycommit=1 --user test --message "hello world"
 ```
 
-Then open <http://localhost:8000> and check the commit is there to verify all is working.
+Then open <http://localhost:8000> and check the commit.
+
+### Test the Hook
+
+Save the [public default password](https://containerlab.dev/manual/kinds/srl/#credentials) of SR Linux:
+
+```bash
+mkdir -p secrets
+echo 'NokiaSrl1!' > secrets/network-switch-password.txt
+```
+
+Deploy the network switches and start everything:
+
+```bash
+sudo containerlab deploy -t simulated-network-switches/simulated-network-switches.clab.yml
+docker compose up --build --detach
+```
+
+Turn off every port of `switch-1` and commit the change:
+
+```bash
+docker compose exec hgweb sed -i 's/true/false/' switch-1.json
+docker compose exec hgweb hg commit --user test --message "switch-1: disable every port"
+```
+
+Should say `Applied to the network switch`. The port should have `admin-state disable`:
+
+```bash
+docker exec switch-1 sr_cli info from running /interface ethernet-1/3
+```
 
 ### Delete the Testing Machine
 
