@@ -3,7 +3,7 @@
 secrets/
 # The lab directory that containerlab makes when it deploys the network switches
 # https://containerlab.dev/manual/conf-artifacts/#identifying-a-lab-directory
-simulated-network-switches/clab-simulated-network-switches/
+simulated-network-switches-and-devices/clab-simulated-network-switches-and-devices/
 
 ## Everything else was auto-generated using this command: dotnet new gitignore
 ## https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new-sdk-templates

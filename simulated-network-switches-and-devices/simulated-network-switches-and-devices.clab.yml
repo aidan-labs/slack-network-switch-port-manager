@@ -1,6 +1,6 @@
 # Adapted from the links below
 # https://containerlab.dev/quickstart/
-name: simulated-network-switches
+name: simulated-network-switches-and-devices
 
 # Leaving out the prefix makes it so each container is just the name of the node
 # https://containerlab.dev/manual/topo-def-file/#prefix

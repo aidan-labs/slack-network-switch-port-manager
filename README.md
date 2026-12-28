@@ -4,7 +4,7 @@ This was an idea I had a while ago and I originally made it so the bot just used
 
 ## How the App Works
 
-First, [`slack-app/`](slack-app/README.md) holds the views and configuration of the Slack app. Then [`slack-to-mercurial/`](slack-to-mercurial/README.md) shows those views and commits each change to Mercurial. After each commit, the hook in [`mercurial/`](mercurial/README.md) tells [`mercurial-to-network-switches/`](mercurial-to-network-switches/README.md), which applies the change to the network switches. And then lastly, [`simulated-network-switches/`](simulated-network-switches/README.md) has four virtual network switches and devices to use it all with just cause I needed something to get this project working. The switches and devices could be swapped for some other image, but the app has been more or less built around SR Linux, so it would be toilsome.
+First, [`slack-app/`](slack-app/README.md) holds the views and configuration of the Slack app. Then [`slack-to-mercurial/`](slack-to-mercurial/README.md) shows those views and commits each change to Mercurial. After each commit, the hook in [`mercurial/`](mercurial/README.md) tells [`mercurial-to-network-switches/`](mercurial-to-network-switches/README.md), which applies the change to the network switches. And then lastly, [`simulated-network-switches-and-devices/`](simulated-network-switches-and-devices/README.md) has four virtual network switches and devices to use it all with just cause I needed something to get this project working. The switches and devices could be swapped for some other image, but the app has been more or less built around SR Linux, so it would be toilsome.
 
 ## What the App Does
 
@@ -93,10 +93,10 @@ orb -m slack-network-switch-manager
 
 ### Start Everything
 
-In the Linux machine, deploy the network switches:
+In the Linux machine, deploy the network switches and devices:
 
 ```bash
-sudo containerlab deploy -t simulated-network-switches/simulated-network-switches.clab.yml
+sudo containerlab deploy -t simulated-network-switches-and-devices/simulated-network-switches-and-devices.clab.yml
 ```
 
 Then start the program:

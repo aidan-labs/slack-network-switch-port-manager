@@ -1,6 +1,6 @@
 # Simulated Network Switches
 
-I don't have any physical network switches so I decided to use Nokia SR Linux to run virtual ones. Each network switch runs Nokia SR Linux inside a container, and [containerlab](https://containerlab.dev) deploys them using `simulated-network-switches.clab.yml`.
+I don't have any physical network switches so I decided to use Nokia SR Linux to run virtual ones. Each network switch runs Nokia SR Linux inside a container, and [containerlab](https://containerlab.dev) deploys them using `simulated-network-switches-and-devices.clab.yml`.
 
 ## Starting Configuration
 
@@ -47,7 +47,7 @@ orb -m slack-network-switch-manager
 Then deploy the network switches:
 
 ```bash
-sudo containerlab deploy -t simulated-network-switches/simulated-network-switches.clab.yml
+sudo containerlab deploy -t simulated-network-switches-and-devices/simulated-network-switches-and-devices.clab.yml
 ```
 
 ### Test
