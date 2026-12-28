@@ -21,7 +21,9 @@ let private applyCommit (commitId: string) : string =
 let private respondToRequest (request: HttpListenerRequest) : string =
     let networkSwitchName = request.QueryString["network-switch"]
     let portName = request.QueryString["port"]
-    let readNewestSettings () = readNetworkSwitchSettings "tip" $"{networkSwitchName}.json"
+
+    let readNewestSettings () =
+        readNetworkSwitchSettings "tip" $"{networkSwitchName}.json"
 
     try
         match request.Url.AbsolutePath with
