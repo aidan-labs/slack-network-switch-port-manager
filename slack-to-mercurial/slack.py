@@ -7,6 +7,71 @@ https://docs.slack.dev/surfaces/modals
 import json
 
 
+def read_dropdown(fields: dict, block_id: str, action_id: str) -> str | None:
+    """
+    Reads what is chosen in one dropdown.
+
+    Args:
+        fields: The fields of the form as Slack sends them.
+        block_id: The ID of the block that has the dropdown.
+        action_id: The ID of the dropdown.
+
+    Returns:
+        The value that is chosen, or None if the dropdown is not on the form
+        yet or if nothing is chosen.
+    """
+    if block_id not in fields:
+        return None
+
+    selected_option = fields[block_id][action_id]["selected_option"]
+
+    if selected_option is None:
+        return None
+
+    return selected_option["value"]
+
+
+def read_form(view: dict) -> dict:
+    """
+    Reads what the user chose in the form.
+
+    https://docs.slack.dev/reference/interaction-payloads/view-interactions-payload/
+
+    Args:
+        view: The form as Slack sends it.
+
+    Returns:
+        The value of each field, or None if it is not on the form yet or if
+        nothing is chosen.
+    """
+    fields = view["state"]["values"]
+    closet = read_dropdown(fields, "closet", "closet")
+    network_switch = read_dropdown(
+        fields, f"network-switch-in-{closet}", "network-switch"
+    )
+
+    return {
+        "closet": closet,
+        "network-switch": network_switch,
+    }
+
+
+def choose_fields_to_show(form: dict) -> list[str]:
+    """
+    Chooses the fields that the form needs for what is chosen so far.
+
+    Args:
+        form: What the user chose, from read_form.
+
+    Returns:
+        The names of the fields, in order.
+    """
+    if form["closet"] is None:
+        return ["closet"]
+
+    return ["closet", "network-switch"]
+
+
 def build_options(names: list[str]) -> list[dict]:
     """
     Builds the options of one dropdown.
@@ -28,9 +93,12 @@ def build_options(names: list[str]) -> list[dict]:
     return options
 
 
-def build_form() -> dict:
+def build_form(form: dict) -> dict:
     """
-    Builds the form with the closet field.
+    Builds the form with the fields for what is chosen so far.
+
+    Args:
+        form: What the user chose, from read_form.
 
     Returns:
         The view to send to Slack.
@@ -41,27 +109,37 @@ def build_form() -> dict:
     with open(path, encoding="utf-8") as file:
         available = json.load(file)
 
+    closet = form["closet"]
     closets = []
+    network_switches = []
 
     for network_switch in available["network-switches"]:
         if network_switch["closet"] not in closets:
             closets.append(network_switch["closet"])
+
+        if network_switch["closet"] == closet:
+            network_switches.append(network_switch["name"])
 
     path = "slack-app/slack-app-views/network-switch-form.json"
 
     with open(path, encoding="utf-8") as file:
         view = json.load(file)
 
-    fields = ["closet"]
+    fields = choose_fields_to_show(form)
     blocks = []
 
-    # Replace the placeholders in the JSON.
+    # Replace the placeholders in the JSON
+    # Slack keeps the old choice in a field unless its block ID changes
+    # https://docs.slack.dev/reference/block-kit/blocks/input-block/
     for block in view["blocks"]:
         if block["block_id"] not in fields:
             continue
 
         if block["block_id"] == "closet":
             block["element"]["options"] = build_options(closets)
+        elif block["block_id"] == "network-switch":
+            block["block_id"] = f"network-switch-in-{closet}"
+            block["element"]["options"] = build_options(network_switches)
 
         blocks.append(block)
 

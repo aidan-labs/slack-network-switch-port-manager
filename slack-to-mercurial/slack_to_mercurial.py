@@ -67,8 +67,27 @@ def open_form(ack: slack_bolt.Ack, body: dict, client) -> None:
         client: The slack_sdk.WebClient that calls the Slack API.
     """
     ack()
-    view = slack.build_form()
+    empty_form = {"closet": None, "network-switch": None}
+    view = slack.build_form(empty_form)
     client.views_open(trigger_id=body["trigger_id"], view=view)
+
+
+def show_next_field(ack: slack_bolt.Ack, body: dict, client) -> None:
+    """
+    Adds the next field after the user chooses something.
+
+    https://docs.slack.dev/tools/bolt-python/concepts/actions
+    https://docs.slack.dev/reference/methods/views.update/
+
+    Args:
+        ack: Answers Slack.
+        body: What Slack sent.
+        client: The slack_sdk.WebClient that calls the Slack API.
+    """
+    ack()
+    form = slack.read_form(body["view"])
+    view = slack.build_form(form)
+    client.views_update(view_id=body["view"]["id"], view=view)
 
 
 def main() -> None:
@@ -86,6 +105,7 @@ def main() -> None:
     app = slack_bolt.App(token=read_secret("slack-bot-token"))
     app.middleware(only_allow_some_users)
     app.command("/network-switch-manager")(open_form)
+    app.action("closet")(show_next_field)
 
     socket_mode.SocketModeHandler(app, read_secret("slack-app-token")).start()
 
