@@ -49,10 +49,12 @@ def read_form(view: dict) -> dict:
     network_switch = read_dropdown(
         fields, f"network-switch-in-{closet}", "network-switch"
     )
+    action = read_dropdown(fields, "action", "action")
 
     return {
         "closet": closet,
         "network-switch": network_switch,
+        "action": action,
     }
 
 
@@ -69,7 +71,10 @@ def choose_fields_to_show(form: dict) -> list[str]:
     if form["closet"] is None:
         return ["closet"]
 
-    return ["closet", "network-switch"]
+    if form["network-switch"] is None:
+        return ["closet", "network-switch"]
+
+    return ["closet", "network-switch", "action"]
 
 
 def build_options(names: list[str]) -> list[dict]:

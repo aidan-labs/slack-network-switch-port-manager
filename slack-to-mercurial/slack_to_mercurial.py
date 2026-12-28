@@ -106,6 +106,7 @@ def main() -> None:
     app.middleware(only_allow_some_users)
     app.command("/network-switch-manager")(open_form)
     app.action("closet")(show_next_field)
+    app.action("network-switch")(show_next_field)
 
     socket_mode.SocketModeHandler(app, read_secret("slack-app-token")).start()
 
