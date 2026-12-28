@@ -143,6 +143,7 @@ def commit_available_network_switches(available: dict) -> None:
             port = {
                 "name": port_name,
                 "vlan": available["vlans"][0],
+                "label": "",
                 "enabled": True,
             }
 

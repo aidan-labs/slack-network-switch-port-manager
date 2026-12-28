@@ -8,7 +8,7 @@ The `hgrc` file is the settings file for [Mercurial](https://www.mercurial-scm.o
 
 ## Commit Messages
 
-I chose to make a _rule_ to follow the way [Mercurial writes its own commit messages](https://wiki.mercurial-scm.org/ContributingChanges), which is `topic: description`, in lowercase and without a period at the end. A future goal is to make this a hood too, so a bad commit can be denied. Also anything in quotes in the commit message can be left as is.
+I chose to make a _rule_ to follow the way [Mercurial writes its own commit messages](https://wiki.mercurial-scm.org/ContributingChanges), which is `topic: description`, in lowercase and without a period at the end. A future goal is to make this a hood too, so a bad commit can be denied. Also anything in quotes in the commit message can be left as is. Mercurial also seems to [allow capital letters in a quoted value](https://repo.mercurial-scm.org/hg/rev/811f772b44aa).
 
 ## Notes for Testing for Myself
 

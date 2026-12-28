@@ -59,6 +59,15 @@ def list_change_steps(form: dict, port: dict) -> list[dict]:
         description = f"change vlan from {old_vlan} to {new_vlan}"
         return [{"setting": "vlan", "value": new_vlan, "description": description}]
 
+    if form["action"] == "label":
+        label = form["label"]
+        description = f'change label to "{label}"'
+
+        if label == "":
+            description = "remove label"
+
+        return [{"setting": "label", "value": label, "description": description}]
+
     if form["action"] == "enable":
         return [{"setting": "enabled", "value": True, "description": "enable"}]
 

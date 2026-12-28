@@ -12,6 +12,7 @@ type PortSettings =
     {
         Name: string
         Vlan: int
+        Label: string
         Enabled: bool
     }
 

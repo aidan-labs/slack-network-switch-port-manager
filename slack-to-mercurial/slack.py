@@ -52,6 +52,14 @@ def read_form(view: dict) -> dict:
     action = read_dropdown(fields, "action", "action")
     port = read_dropdown(fields, f"port-on-{network_switch}", "port")
     vlan = read_dropdown(fields, "vlan", "vlan")
+    label = None
+
+    if "label" in fields:
+        label = fields["label"]["label"]["value"]
+
+        # An empty label is null
+        if label is None:
+            label = ""
 
     return {
         "closet": closet,
@@ -59,6 +67,7 @@ def read_form(view: dict) -> dict:
         "action": action,
         "port": port,
         "vlan": vlan,
+        "label": label,
     }
 
 
@@ -83,6 +92,9 @@ def choose_fields_to_show(form: dict) -> list[str]:
 
     if form["action"] == "paint":
         return ["closet", "network-switch", "action", "port", "vlan"]
+
+    if form["action"] == "label":
+        return ["closet", "network-switch", "action", "port", "label"]
 
     return ["closet", "network-switch", "action", "port"]
 

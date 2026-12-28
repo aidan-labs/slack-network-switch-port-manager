@@ -66,6 +66,10 @@ let private buildPortCommand (port: PortSettings) : obj =
     settings["admin-state"] <- (if port.Enabled then "enable" else "disable")
     settings["subinterface"] <- JsonArray(subinterface)
 
+    // SR Linux does not accept an empty description
+    if port.Label <> "" then
+        settings["description"] <- port.Label
+
     {|
         action = "replace"
         path = $"/interface[name={port.Name}]"
