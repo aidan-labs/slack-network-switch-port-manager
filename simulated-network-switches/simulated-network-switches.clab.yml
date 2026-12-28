@@ -14,6 +14,9 @@ topology:
       image: ghcr.io/nokia/srlinux:24.10.7
       # https://containerlab.dev/manual/nodes/#startup-config
       startup-config: network-switch-starting-configuration.cfg
+    # https://containerlab.dev/manual/kinds/linux/
+    linux:
+      image: alpine:3.23
 
   nodes:
     switch-1:
@@ -24,3 +27,49 @@ topology:
       kind: nokia_srlinux
     switch-4:
       kind: nokia_srlinux
+
+    # These are simulated devices to plug into the switches
+    # Referenced this
+    # https://github.com/srl-labs/srlinux-vlan-handling-lab/blob/main/vlan.clab.yml
+    device-1:
+      kind: linux
+      # https://containerlab.dev/manual/nodes/#exec
+      exec:
+        # A made up local MAC address
+        # https://www.rfc-editor.org/rfc/rfc9542.html#section-2.1.1
+        - ip link set eth1 address 02:00:00:00:00:01
+        # A made up private IP address
+        # https://www.rfc-editor.org/rfc/rfc1918.html#section-3
+        - ip address add 10.0.10.1/24 dev eth1
+        # Simulates a device that keeps trying to reach its default gateway
+        # This lab does the same thing to simulate traffic to its gateways
+        # https://github.com/E-Conners-Lab/network-monitor/blob/main/eve-ng/hosts/traffic-scripts/traffic_gen.sh
+        # https://github.com/srl-labs/containerlab/discussions/2044
+        # https://learn.srlinux.dev/blog/2024/navigating-sr-linux/
+        - sh -c "ping 10.0.10.254 > /dev/null 2>&1 &"
+    device-2:
+      kind: linux
+      exec:
+        - ip link set eth1 address 02:00:00:00:00:02
+        - ip address add 10.0.10.2/24 dev eth1
+        - sh -c "ping 10.0.10.254 > /dev/null 2>&1 &"
+    device-3:
+      kind: linux
+      exec:
+        - ip link set eth1 address 02:00:00:00:00:03
+        - ip address add 10.0.10.3/24 dev eth1
+        - sh -c "ping 10.0.10.254 > /dev/null 2>&1 &"
+    device-4:
+      kind: linux
+      exec:
+        - ip link set eth1 address 02:00:00:00:00:04
+        - ip address add 10.0.10.4/24 dev eth1
+        - sh -c "ping 10.0.10.254 > /dev/null 2>&1 &"
+
+  # Plugs each device into the first port of the switch
+  # https://containerlab.dev/manual/topo-def-file/#links
+  links:
+    - endpoints: ["switch-1:e1-1", "device-1:eth1"]
+    - endpoints: ["switch-2:e1-1", "device-2:eth1"]
+    - endpoints: ["switch-3:e1-1", "device-3:eth1"]
+    - endpoints: ["switch-4:e1-1", "device-4:eth1"]

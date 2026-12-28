@@ -15,6 +15,10 @@ SR Linux supports both a [flat syntax](https://containerlab.dev/manual/kinds/srl
 
 I did not use it, but I came across the [Nokia SR Linux & SR OS Language Server Visual Studio Code extension](https://marketplace.visualstudio.com/items?itemName=srl-labs.sr-vscode) which can be used for formatting.
 
+## Simulated Devices
+
+Each network switch also has one simulated device plugged into `ethernet-1/1`. They are just small Linux containers.
+
 ## Notes for Testing for Myself
 
 ### Create the Testing Machine
@@ -69,6 +73,12 @@ Show a VLAN:
 
 ```bash
 docker exec switch-1 sr_cli info from running /network-instance vlan-10
+```
+
+[Show the devices plugged into a network switch](https://learn.srlinux.dev/cli/show-commands/network-instance/#mac-table):
+
+```bash
+docker exec switch-1 sr_cli show network-instance vlan-10 bridge-table mac-table all
 ```
 
 ### Delete the Testing Machine
