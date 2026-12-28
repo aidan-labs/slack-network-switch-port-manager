@@ -2,11 +2,15 @@
 
 This connects Slack to Mercurial. It uses [Bolt for Python](https://docs.slack.dev/tools/bolt-python/). First `slack.py` fills in the views, `mercurial.py` reads and commits the settings of the network switches, and `slack_to_mercurial.py` connects the two.
 
-I chose to followw [Google's Python style guide](https://google.github.io/styleguide/pyguide.html), except I start the text of each docstring on its own line because I think it looks better.
+I chose to follow [Google's Python style guide](https://google.github.io/styleguide/pyguide.html), except I start the text of each docstring on its own line because I think it looks better.
 
 ## Starting Settings
 
 When it starts, it commits the settings of every network switch and port that is new in `slack-app/network-switches-available-in-slack.json`. The first time, it also creates the Mercurial repository.
+
+## One Commit at a Time
+
+Bolt can answer several users at the same time, so I used a [lock](https://realpython.com/python-thread-lock/) to make each commit wait for the one before it. Otherwise one user could undo a change that another made at the same time.
 
 ## Messages From the Bot
 
@@ -20,6 +24,10 @@ Applied to the network switch
 
 I made the changeset [a link](https://docs.slack.dev/messaging/formatting-message-text/#linking-urls) to the commit in [`hgweb`](https://www.mercurial-scm.org/help/topics/hgweb). The last line is the response of `mercurial-to-network-switches`.
 
+## Viewing the Network Switches
+
+The port status, VLANs, and port history show `Loading...` first. Slack needs [an answer within three seconds](https://docs.slack.dev/interactivity/handling-user-interaction), and a network switch could take longer than that.
+
 ## Notes for Testing for Myself
 
-This is more or less involved, so the testing instructions are just to get the whole app working. See the [root README](../README.md).
+This is more or less involved, so just to get the whole app working. See the [root README](../README.md).

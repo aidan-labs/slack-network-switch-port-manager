@@ -1,8 +1,14 @@
 # Slack Network Switch Manager
 
+This was an idea I had a while ago and I originally made it so the bot just used direct SSH. Scary! It was more of a proof-of-concept. This one still isn't perfect, but I made it using infrastructure-as-code practices, making the network switches version controlled. I also used Docker, just for ease of setting up and also for my own practice. I used Mercurial because it had the features I was looking for, like ease of setting up a local repository and having a web view of it all and hooks.
+
+## How It Works
+
+First, [`slack-app/`](slack-app/README.md) has the views and configuration of the Slack app. Then [`slack-to-mercurial/`](slack-to-mercurial/README.md) shows those views and commits each change to Mercurial. After each commit, the hook in [`mercurial/`](mercurial/README.md) tells [`mercurial-to-network-switches/`](mercurial-to-network-switches/README.md), which applies the change to the network switches. And then lastly, [`simulated-network-switches/`](simulated-network-switches/README.md) has four virtual network switches to use it all with.
+
 ## Set Up
 
-I made this on my MacBook with [OrbStack](https://docs.orbstack.dev/). I also set up my own Slack workspace just for this.
+I made this on my MacBook with [OrbStack](https://docs.orbstack.dev/).
 
 ### Clone the Project and Make the Secrets Folder
 
@@ -43,7 +49,7 @@ Then get the member ID for a user who should be able to use the app. In Slack, o
 pbpaste > secrets/allowed-slack-user-ids.txt
 ```
 
-Then save the network switch password. Every SR Linux container has the same [public default password](https://containerlab.dev/manual/kinds/srl/#credentials). Change it! This is just here so something is here:
+Then save the network switch password. Every SR Linux container has the same [public default password](https://containerlab.dev/manual/kinds/srl/#credentials), so this is just for the simulated ones:
 
 ```bash
 echo 'NokiaSrl1!' > secrets/network-switch-password.txt
