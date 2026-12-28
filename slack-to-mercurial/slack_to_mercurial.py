@@ -53,6 +53,9 @@ def list_change_steps(form: dict, port: dict) -> list[dict]:
         The setting to change, its new value, and the description of each
         commit.
     """
+    if form["action"] == "enable":
+        return [{"setting": "enabled", "value": True, "description": "enable"}]
+
     if form["action"] == "disable":
         return [{"setting": "enabled", "value": False, "description": "disable"}]
 
