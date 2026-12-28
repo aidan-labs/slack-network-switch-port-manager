@@ -31,16 +31,10 @@ Then install Docker and containerlab using containerlab's [quick setup script](h
 curl -sL https://containerlab.dev/setup | sudo -E bash -s "all"
 ```
 
-Then leave the Linux machine:
+Then leave the Linux machine using `exit` and then open it again:
 
 ```bash
-exit
-```
-
-Open it again:
-
-```bash
-orb -m machine-for-testing
+orb -m slack-network-switch-manager
 ```
 
 ### Make a Commit

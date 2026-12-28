@@ -1,14 +1,14 @@
 # Slack to Mercurial
 
-This connects Slack to Mercurial. It uses [Bolt for Python](https://docs.slack.dev/tools/bolt-python/). First `slack.py` fills in the views, `mercurial.py` reads and commits the settings of the network switches, and `slack_to_mercurial.py` connects the two.
+This connects Slack to Mercurial. It uses [Bolt for Python](https://docs.slack.dev/tools/bolt-python/). The general flow is that `slack.py` fills in the views, `mercurial.py` reads and commits the settings of the network switches, and `slack_to_mercurial.py` connects the two.
 
 I chose to follow [Google's Python style guide](https://google.github.io/styleguide/pyguide.html), except I start the text of each docstring on its own line because I think it looks better.
 
 ## Starting Settings
 
-When it starts, it commits the settings of every network switch and port that is new in `slack-app/network-switches-available-in-slack.json`. The first time, it also creates the Mercurial repository.
+When it starts, it commits the settings of every network switch and port that is new in `slack-app/network-switches-available-in-slack.json`. It also creates the Mercurial repository the first time.
 
-## One Commit at a Time
+## Threading Lock
 
 Bolt can answer several users at the same time, so I used a [lock](https://realpython.com/python-thread-lock/) to make each commit wait for the one before it. Otherwise one user could undo a change that another made at the same time.
 

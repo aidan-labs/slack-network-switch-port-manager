@@ -28,8 +28,6 @@ All ran from the root folder of the project.
 First create a Linux machine and open a shell in it:
 
 ```bash
-# https://docs.orbstack.dev/machines/
-# https://docs.orbstack.dev/machines/distros#distro-versions
 orb create ubuntu:noble machine-for-testing
 orb -m machine-for-testing
 ```
@@ -37,31 +35,22 @@ orb -m machine-for-testing
 Then install Docker and containerlab using containerlab's [quick setup script](https://github.com/srl-labs/containerlab/blob/main/utils/quick-setup.sh):
 
 ```bash
-# https://containerlab.dev/install/#quick-setup
 curl -sL https://containerlab.dev/setup | sudo -E bash -s "all"
 ```
 
-Then leave the Linux machine:
+Then leave the Linux machine using `exit` and then open it again:
 
 ```bash
-# https://docs.docker.com/engine/install/linux-postinstall/#access-the-docker-group-on-demand
-exit
-```
-
-Open it again:
-
-```bash
-orb -m machine-for-testing
+orb -m slack-network-switch-manager
 ```
 
 Then deploy the network switches:
 
 ```bash
-# https://containerlab.dev/cmd/deploy/
 sudo containerlab deploy -t simulated-network-switches/simulated-network-switches.clab.yml
 ```
 
-### Test a Network Switch
+### Test
 
 [Show a port](https://learn.srlinux.dev/tutorials/programmability/json-rpc/basics/#__tabbed_19_4):
 

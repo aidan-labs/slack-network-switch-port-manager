@@ -114,3 +114,7 @@ docker compose logs mercurial-to-network-switches
 3. Open <http://localhost:8000> to see the commit in [`hgweb`](https://www.mercurial-scm.org/help/topics/hgweb)
 
 The message from the bot also has a link to the commit.
+
+## Formatting Code
+
+I used a few tools to auto-format stuff. For Python I used [Black](https://black.readthedocs.io/en/stable/). For F# I used [Fantomas](https://fsprojects.github.io/fantomas/). For anything else like JSON and Markdown I used [Prettier](https://prettier.io).
