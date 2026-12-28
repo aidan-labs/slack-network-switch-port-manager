@@ -1,6 +1,7 @@
 ## I added these:
-# The tokens and passwords
+# The tokens and passwords and images I took for things like thumbnails
 secrets/
+images/
 # The lab directory that containerlab makes when it deploys the network switches
 # https://containerlab.dev/manual/conf-artifacts/#identifying-a-lab-directory
 simulated-network-switches-and-devices/clab-simulated-network-switches-and-devices/
