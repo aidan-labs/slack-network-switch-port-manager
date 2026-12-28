@@ -1,6 +1,6 @@
 # Slack to Mercurial
 
-This connects Slack to Mercurial. It uses [Bolt for Python](https://docs.slack.dev/tools/bolt-python/). First `mercurial.py` reads and commits the settings of the network switches, and `slack_to_mercurial.py` connects the two.
+This connects Slack to Mercurial. It uses [Bolt for Python](https://docs.slack.dev/tools/bolt-python/). First `slack.py` fills in the views, `mercurial.py` reads and commits the settings of the network switches, and `slack_to_mercurial.py` connects the two.
 
 I chose to followw [Google's Python style guide](https://google.github.io/styleguide/pyguide.html), except I start the text of each docstring on its own line because I think it looks better.
 

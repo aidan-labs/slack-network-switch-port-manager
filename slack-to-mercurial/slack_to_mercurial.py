@@ -9,6 +9,7 @@ https://google.github.io/styleguide/pyguide.html
 import json
 
 import mercurial
+import slack
 import slack_bolt
 from slack_bolt.adapter import socket_mode
 
@@ -29,6 +30,24 @@ def read_secret(secret_name: str) -> str:
         return file.read().strip()
 
 
+def open_form(ack: slack_bolt.Ack, body: dict, client) -> None:
+    """
+    Opens the form with only the closet field.
+
+    https://docs.slack.dev/tools/bolt-python/concepts/commands
+    https://docs.slack.dev/interactivity/implementing-slash-commands/
+    https://docs.slack.dev/reference/methods/views.open/
+
+    Args:
+        ack: Answers Slack.
+        body: What Slack sent.
+        client: The slack_sdk.WebClient that calls the Slack API.
+    """
+    ack()
+    view = slack.build_form()
+    client.views_open(trigger_id=body["trigger_id"], view=view)
+
+
 def main() -> None:
     """
     Prepares the Mercurial repository and then stays connected to Slack.
@@ -42,6 +61,8 @@ def main() -> None:
     mercurial.commit_available_network_switches(available)
 
     app = slack_bolt.App(token=read_secret("slack-bot-token"))
+    app.command("/network-switch-manager")(open_form)
+
     socket_mode.SocketModeHandler(app, read_secret("slack-app-token")).start()
 
 
