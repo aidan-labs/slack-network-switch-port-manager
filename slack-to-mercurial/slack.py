@@ -61,6 +61,11 @@ def read_form(view: dict) -> dict:
         if label is None:
             label = ""
 
+    address = None
+
+    if "address" in fields:
+        address = fields["address"]["address"]["value"]
+
     return {
         "closet": closet,
         "network-switch": network_switch,
@@ -68,6 +73,7 @@ def read_form(view: dict) -> dict:
         "port": port,
         "vlan": vlan,
         "label": label,
+        "address": address,
     }
 
 
@@ -83,6 +89,9 @@ def choose_fields_to_show(form: dict) -> list[str]:
     """
     if form["action"] is None:
         return ["action"]
+
+    if form["action"] == "find-device":
+        return ["action", "address"]
 
     if form["closet"] is None:
         return ["action", "closet"]

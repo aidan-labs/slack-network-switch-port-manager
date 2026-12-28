@@ -4,7 +4,7 @@ This applies the settings in Mercurial to the network switches. `Mercurial.fs` r
 
 When it starts, it applies the newest settings of every network switch.
 
-After that it waits for requests. The hook in Mercurial sends one to `/apply-commit`, which applies just the network switches that one commit changed. Slack uses `/port-status`, `/vlans`, and `/port-history` to view things.
+After that it waits for requests. The hook in Mercurial sends one to `/apply-commit`, which applies just the network switches that one commit changed. Slack uses `/port-status`, `/vlans`, `/port-history`, and `/find-device` to view things.
 
 ## Pushing Changes to the Network Switches
 
@@ -17,6 +17,10 @@ If SR Linux refuses the change, the response says `Not applied to the network sw
 ## Reading From the Network Switches
 
 I read the state of the ports and VLANs with [the `get` method of SR Linux's JSON-RPC interface](https://learn.srlinux.dev/tutorials/programmability/json-rpc/basics/#get).
+
+## Finding a Device
+
+A request to `/find-device` looks for a device on every network switch. Each one has a [MAC table](https://learn.srlinux.dev/cli/show-commands/network-instance/), which has the port that each MAC address was last seen on.
 
 ## Port History
 

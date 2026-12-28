@@ -10,6 +10,7 @@ import html
 import json
 import threading
 import time
+import urllib.parse
 import urllib.request
 
 import mercurial
@@ -177,7 +178,8 @@ def answer_form(ack: slack_bolt.Ack, body: dict, view: dict, client) -> None:
         show_details(ack, body, client, form, "VLANs")
     elif form["action"] == "port-history":
         show_details(ack, body, client, form, "Port History")
-
+    elif form["action"] == "find-device":
+        show_details(ack, body, client, form, "Find a Device")
     else:
         show_confirmation(ack, form)
 
@@ -242,10 +244,15 @@ def show_details(
     ack(response_action="push", view=view)
 
     action = form["action"]
-    network_switch_name = form["network-switch"]
-    port_name = form["port"]
-    address = f"http://mercurial-to-network-switches:8080/{action}"
-    address += f"?network-switch={network_switch_name}&port={port_name}"
+    # https://docs.python.org/3/library/urllib.parse.html#urllib.parse.urlencode
+    query = urllib.parse.urlencode(
+        {
+            "network-switch": form["network-switch"],
+            "port": form["port"],
+            "address": form["address"],
+        }
+    )
+    address = f"http://mercurial-to-network-switches:8080/{action}?{query}"
 
     # https://docs.python.org/3/library/urllib.request.html#urllib.request.urlopen
     try:

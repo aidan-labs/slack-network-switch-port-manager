@@ -77,8 +77,27 @@
               "text": "View port history"
             },
             "value": "port-history"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Find a device"
+            },
+            "value": "find-device"
           }
         ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "address",
+      "label": {
+        "type": "plain_text",
+        "text": "MAC address"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "address"
       }
     },
     {

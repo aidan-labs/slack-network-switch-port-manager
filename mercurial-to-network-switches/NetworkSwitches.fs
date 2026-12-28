@@ -172,3 +172,41 @@ let describePortStatus (networkSwitch: NetworkSwitchSettings) (portName: string)
         "Label: " + (if label = "" then "none" else label)
     ]
     |> String.concat "\n"
+
+let private readTable (networkSwitchName: string) (path: string) (listName: string) : JsonNode list =
+    match (readState networkSwitchName path)[listName] with
+    | null -> []
+    | rows -> List.ofSeq (rows.AsArray())
+
+// Finds a device in one VLAN of one network switch
+// The MAC table has the port that each MAC address was last seen on
+// https://learn.srlinux.dev/cli/show-commands/network-instance/
+// Another tool for SR Linux reads the same table
+// https://github.com/srl-labs/nornir-srl/blob/main/nornir_srl/connections/layer2.py
+let private findDeviceInVlan (networkSwitchName: string) (address: string) (vlan: int) : string list =
+    let path = $"/network-instance[name=vlan-{vlan}]/bridge-table"
+
+    [
+        for row in readTable networkSwitchName $"{path}/mac-table" "mac" do
+            let macAddress = string (row["address"])
+            let portName = string(row["destination"]).Replace(".0", "")
+
+            if macAddress = address then
+                $"Switch: {networkSwitchName}\nPort: {portName}\nVLAN: {vlan}\nMAC: {macAddress}"
+    ]
+
+// Describes where a device is
+let describeDevice (networkSwitches: NetworkSwitchSettings list) (address: string) : string =
+    // SR Linux writes MAC addresses in capital letters with colons
+    let address = address.Trim().ToUpper().Replace("-", ":")
+
+    let devices =
+        [
+            for networkSwitch in networkSwitches do
+                for vlan in networkSwitch.Vlans do
+                    yield! findDeviceInVlan networkSwitch.Name address vlan
+        ]
+
+    match devices with
+    | [] -> $"No device found with {address}"
+    | _ -> String.concat "\n\n" devices

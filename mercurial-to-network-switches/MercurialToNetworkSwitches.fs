@@ -31,6 +31,10 @@ let private respondToRequest (request: HttpListenerRequest) : string =
         | "/port-status" -> escapeText (describePortStatus (readNewestSettings ()) portName)
         | "/vlans" -> describeVlans (readNewestSettings ())
         | "/port-history" -> describePortHistory networkSwitchName portName
+        | "/find-device" ->
+            let networkSwitches = readFileNames () |> List.map (readNetworkSwitchSettings "tip")
+
+            escapeText (describeDevice networkSwitches request.QueryString["address"])
         | path -> $"There is nothing at {path}"
     with error ->
         error.Message
