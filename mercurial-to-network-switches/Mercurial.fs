@@ -41,6 +41,10 @@ let private readLines (text: string) : string list = List.ofArray (text.Trim().S
 let readFileNames () : string list =
     runHg [ "files"; "--rev"; "tip" ] |> readLines
 
+// Reads the names of the files that one commit changed
+let readChangedFileNames (commitId: string) : string list =
+    runHg [ "status"; "--change"; commitId; "--no-status" ] |> readLines
+
 // Reads the settings of one network switch
 let readNetworkSwitchSettings (commitId: string) (fileName: string) : NetworkSwitchSettings =
     let json = runHg [ "cat"; "--rev"; commitId; fileName ]

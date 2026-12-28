@@ -23,6 +23,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3-pip
 # https://pip.pypa.io/en/stable/cli/pip_install/#cmdoption-break-system-packages
 RUN pip install --break-system-packages --no-cache-dir mercurial==7.2.6
 
+# Sends requests to mercurial-to-network-switches
+RUN apt-get update && apt-get install -y --no-install-recommends curl
+
 # https://www.mercurial-scm.org/doc/hg.1.html#environment-variables
 ENV HGENCODING=UTF-8
 

@@ -4,6 +4,8 @@ This applies the settings in Mercurial to the network switches. `Mercurial.fs` r
 
 When it starts, it applies the newest settings of every network switch.
 
+After that it waits for requests. A request to `/apply-commit` applies just the network switches that one commit changed.
+
 ## Pushing Changes to the Network Switches
 
 Changes are pushed with [the `set` method of SR Linux's JSON-RPC interface](https://learn.srlinux.dev/tutorials/programmability/json-rpc/basics/#set).
@@ -79,6 +81,27 @@ docker compose logs mercurial-to-network-switches
 ```
 
 Should have `admin-state disable`:
+
+```bash
+docker exec switch-1 sr_cli info from running /interface ethernet-1/3
+```
+
+### Test a Request
+
+Turn the ports back on, and commit it:
+
+```bash
+docker compose exec hgweb sed -i 's/false/true/' switch-1.json
+docker compose exec hgweb hg commit --user test --message "switch-1: enable every port"
+```
+
+Ask the program to apply the newest commit:
+
+```bash
+docker compose exec mercurial-to-network-switches curl --silent "http://localhost:8080/apply-commit?commit=tip"
+```
+
+Should have `admin-state enable`:
 
 ```bash
 docker exec switch-1 sr_cli info from running /interface ethernet-1/3

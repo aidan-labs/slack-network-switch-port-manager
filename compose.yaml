@@ -12,6 +12,7 @@ services:
   mercurial-to-network-switches:
     build: .
     command: dotnet mercurial-to-network-switches/MercurialToNetworkSwitches.dll
+    restart: unless-stopped
     volumes:
       - mercurial-repository:/mercurial-repository
     # The clab network is for the network switches and default is for the other services
